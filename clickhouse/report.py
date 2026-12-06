@@ -10,7 +10,7 @@ Stats : instance value = mean over its rounds; per type = mean, SD, 95% CI (t, n
         Throughput and cost per query use the vCPU/2 client level: the highest level at which every query
         succeeded on every type (at 2 x vCPU clients some queries fail on the m types; see section 3).
 Needs matplotlib (only for figures)."""
-import glob, json, math, os, random, re, statistics, sys
+import glob, hashlib, json, math, os, random, re, statistics, sys
 
 RUN = sys.argv[1]
 PRICES = json.load(open(sys.argv[sys.argv.index("--prices") + 1] if "--prices" in sys.argv else f"{RUN}/prices.json"))
@@ -103,11 +103,8 @@ def norm(text):
 
 # Queries whose ORDER BY ... LIMIT cuts through rows with equal sort keys: which of the tied rows come back is not
 # deterministic in ClickHouse (it changes between rounds on the same instance). For them, compare the sort-key column.
-TIE_KEY = {"q22": 2, "q31": 2, "q32": 2, "q33": 2, "q39": 1, "q40": 5, "q41": 2, "q42": 2}  # 0-based column of the ORDER BY count
+TIE_KEY = {"q31": 2, "q32": 2, "q33": 2, "q39": 1, "q40": 5, "q41": 2, "q42": 2}  # 0-based column of the ORDER BY count
 TIE_NOKEY = {"q25"}  # ORDER BY EventTime LIMIT 10, the sort key is not in the output
-import hashlib
-
-
 def res(d, q):
     """Published JSON keeps only {"norm_md5", "keys"} per query (no result text); raw box output has the text."""
     v = d["results"][q]
@@ -118,7 +115,7 @@ def res(d, q):
     return v
 
 
-exact, normed, ties, differ = [], [], [], []
+exact, normed, ties, ties_nokey, differ = [], [], [], [], []
 ALL = [d for t in types for d in runs[t]]
 for q in QS:
     md5 = {r["single"][q]["md5"] for d in ALL for r in d["rounds"]}
@@ -129,7 +126,7 @@ for q in QS:
     elif q in TIE_KEY and len({tuple(res(d, q)["keys"]) for d in ALL}) == 1:
         ties.append(q)
     elif q in TIE_NOKEY:
-        ties.append(q)
+        ties_nokey.append(q)
     else:
         differ.append(q)
 self_vary = sum(1 for d in ALL for q in QS if len({r["single"][q]["md5"] for r in d["rounds"]}) > 1)
@@ -142,7 +139,9 @@ L = [f"# 数据表：ClickHouse ClickBench {os.path.basename(RUN)}", "",
      f"- 结果核对（{len(QS)} 条查询 × {n_inst} 台 × 每轮）：{len(exact)} 条 md5 完全一致；{len(normed)} 条行排序后一致"
      + (f"（{', '.join(normed)}）" if normed else "")
      + f"；{len(ties)} 条的 `ORDER BY ... LIMIT` 截断在排序键相同的并列行上（{', '.join(ties)}），排序键的值在所有实例上一致，返回哪几行并列行不固定"
-     + f"（同一台实例的不同轮之间也会变化，共 {self_vary} 个实例×查询组合）；{len(differ)} 条不一致" + (f"（{', '.join(differ)}）" if differ else "") + "。",
+     + f"（同一台实例的不同轮之间也会变化，共 {self_vary} 个实例×查询组合）"
+     + (f"；{len(ties_nokey)} 条同样按并列的排序键截断，但排序键不在输出中，无法逐行核对（{', '.join(ties_nokey)}）" if ties_nokey else "")
+     + f"；{len(differ)} 条不一致" + (f"（{', '.join(differ)}）" if differ else "") + "。",
      "- 表中 `a ± b` = 机型均值 ± 95% 置信区间半宽（t 分布，按实例计算）。", ""]
 L += ["## 1. 机型", "", "| 机型 | 处理器 | vCPU | 物理核 | 内存 (GiB) | 按需 USD/h |", "| --- | --- | --- | --- | --- | --- |"]
 for t in types:
@@ -200,7 +199,7 @@ d0 = runs[types[0]][0]
 L += ["", f"环境：AL2023 最新版（arm64 / x86_64 各一），内核 {d0['kernel']}，{d0['docker']}，ClickHouse {d0['clickhouse']}，ClickBench hits（{d0['load']['rows']:,} 行）。"]
 open(f"{RUN}/DATA.md", "w").write("\n".join(L) + "\n")
 keys = ["single_total_ms", "qps_main", "p95_main", "usd_per_1k", "load_s", "cold_total_ms", "round_cv_single", "qps_lvl0", "qps_lvl1", "qps_lvl2"]
-json.dump({"types": types, "n_inst": n_inst, "check": {"exact": exact, "normalised": normed, "ties": ties, "differ": differ, "self_vary": self_vary},
+json.dump({"types": types, "n_inst": n_inst, "check": {"exact": exact, "normalised": normed, "ties": ties, "ties_unverified": ties_nokey, "differ": differ, "self_vary": self_vary},
            "agg": {t: {k: agg(t, k) for k in keys} for t in types}, "ratios": ratios}, open(f"{RUN}/stats.json", "w"), indent=1)
 open(f"{RUN}/stats.json", "a").write("\n")
 
@@ -283,7 +282,7 @@ if all(agg(t, "cold_total_ms") for t in types):
 print("wrote", f"{RUN}/DATA.md", f"{RUN}/stats.json", f"{RUN}/fig/")
 
 
-if "--strip-results" in sys.argv:  # rewrite the input JSON files without result text (for publishing)
+if "--strip-results" in sys.argv:  # rewrite the input JSON files IN PLACE without result text (for publishing; keep a copy of the raw files first, this cannot be undone)
     for f in sorted(glob.glob(f"{RUN}/*-*.json")):
         d = json.load(open(f))
         if d.get("schema") == 2 and any(isinstance(v, str) for v in d["results"].values()):
