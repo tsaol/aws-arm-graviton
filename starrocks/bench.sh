@@ -1,9 +1,9 @@
 #!/bin/bash
 # StarRocks SSB benchmark, same steps on any arch.
-# Env: SF CHUNKS CONC_LIST DUR RUNS ROUNDS WORK TAG LOADP SKIP_PKG SKIP_COLD
+# Env: SF CHUNKS CONC_LIST DUR RUNS ROUNDS WORK TAG LOADP SKIP_PKG SKIP_COLD DROP_DATA
 # Needs summary.py next to it in $WORK.
-#      DROP_DATA=1 deletes the generated .tbl files at the end (default: keep them, about 60 GB at SF100,
-#      so a rerun after a reboot can load again without regenerating). KEEP_DATA is no longer used.
+# DROP_DATA=1 deletes the generated .tbl files at the end (default: keep them, about 60 GB at SF100,
+# so a rerun after a reboot can load again without regenerating).
 set -uo pipefail
 SF=${SF:-100}; CHUNKS=${CHUNKS:-16}; CONC_LIST=${CONC_LIST:-8 16 32}; DUR=${DUR:-120}; RUNS=${RUNS:-5}; ROUNDS=${ROUNDS:-3}
 WORK=${WORK:-/root/srbench}; TAG=${TAG:-4.1.8}; LOADP=${LOADP:-8}
