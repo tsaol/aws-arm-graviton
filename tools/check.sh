@@ -11,7 +11,7 @@ PAT='subnet-[0-9a-f]{8,}|sg-[0-9a-f]{8,}|vpc-[0-9a-f]{8,}|i-[0-9a-f]{17}|ami-[0-
 hits=$(git grep -nIE "$PAT" -- . ':!tools/check.sh' | grep -vE '"(md5|sd|ci|cv|mean)"' || true)
 [ -z "$hits" ] || bad "environment identifiers found:
 $hits"
-command -v gitleaks >/dev/null && { gitleaks detect --source . --no-banner --redact -l warn || bad "gitleaks"; }
+if command -v gitleaks >/dev/null; then gitleaks detect --source . --no-banner --redact -l warn || bad "gitleaks"; else echo "skip: gitleaks not installed"; fi
 
 # 2. syntax
 for f in $(echo "$FILES" | grep '\.sh$'); do bash -n "$f" || bad "bash -n $f"; done
@@ -33,7 +33,7 @@ if python3 -c "import matplotlib" 2>/dev/null; then
   for s in $(echo "$FILES" | grep '/results/[^/]*/stats.json$'); do
     run=$(dirname "$s"); wl=${run%%/results/*}; tmp=$(mktemp -d)
     cp "$run"/*.json "$tmp"/ && rm -f "$tmp/stats.json"
-    python3 "$wl/report.py" "$tmp" >/dev/null || { bad "report.py $run"; continue; }
+    python3 "$wl/report.py" "$tmp" >/dev/null || { bad "report.py $run"; rm -rf "$tmp"; continue; }
     python3 - "$s" "$tmp/stats.json" <<'PY' || bad "stats differ: $run"
 import json, math, sys
 def eq(a, b):

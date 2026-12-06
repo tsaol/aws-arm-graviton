@@ -18,5 +18,8 @@ jobs:
       - run: pip install matplotlib
       - name: install gitleaks
         run: |
-          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar -xz -C /usr/local/bin gitleaks
+          V=8.30.1; B=https://github.com/gitleaks/gitleaks/releases/download/v$V
+          mkdir -p "$HOME/bin" && cd "$HOME/bin"
+          curl -sSfLO $B/gitleaks_${V}_linux_x64.tar.gz && curl -sSfL $B/gitleaks_${V}_checksums.txt | grep linux_x64.tar.gz | sha256sum -c -
+          tar -xzf gitleaks_${V}_linux_x64.tar.gz gitleaks && echo "$HOME/bin" >> "$GITHUB_PATH"
       - run: tools/check.sh

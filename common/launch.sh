@@ -19,7 +19,9 @@ REGION=${AWS_REGION:?set AWS_REGION}
 FILES=${FILES:-bench.sh}; BENCH_ENV=${BENCH_ENV:-}
 VOL_GB=${VOL_GB:-400}; VOL_IOPS=${VOL_IOPS:-6000}; VOL_MBPS=${VOL_MBPS:-1000}; MAX_HOURS=${MAX_HOURS:-10}
 DIR=$(cd "$WL" && pwd)
-for f in $FILES; do [ -f "$DIR/$f" ] || { echo "missing $DIR/$f" >&2; exit 1; }; done
+for f in $FILES; do [ -f "$DIR/$f" ] || { echo "missing $DIR/$f" >&2; exit 1; }
+  ! grep -qx FILE_EOF "$DIR/$f" || { echo "$f contains a line FILE_EOF (heredoc delimiter)" >&2; exit 1; }; done
+case $BENCH_ENV in *\'*) echo "BENCH_ENV must not contain single quotes" >&2; exit 1;; esac
 UD=$(mktemp); trap 'rm -f "$UD"' EXIT
 { echo '#!/bin/bash'; echo "mkdir -p /root/$ID"
   for f in $FILES; do echo "cat > /root/$ID/$f <<'FILE_EOF'"; cat "$DIR/$f"; echo 'FILE_EOF'; done
@@ -39,7 +41,12 @@ case $(aws ec2 describe-instance-types --region "$REGION" --instance-types "$TYP
   arm64) ARCH=arm64;; *) ARCH=x86_64;;
 esac
 AMI=$(aws ssm get-parameter --region "$REGION" --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-$ARCH --query Parameter.Value --output text)
-aws ec2 run-instances --region "$REGION" --image-id "$AMI" --instance-type "$TYPE" ${DRY_RUN:+--dry-run} \
+if [ -n "${DRY_RUN:-}" ]; then   # --dry-run "fails" with DryRunOperation when the request would succeed
+  out=$(aws ec2 run-instances --region "$REGION" --image-id "$AMI" --instance-type "$TYPE" --dry-run \
+    --subnet-id "$SUBNET_ID" --security-group-ids "$SG_ID" --iam-instance-profile Name="$PROFILE" --user-data fileb://"$UD" 2>&1 || true)
+  case $out in *DryRunOperation*) echo "dry run OK: $TYPE ($ARCH)"; exit 0;; *) echo "$out" >&2; exit 1;; esac
+fi
+aws ec2 run-instances --region "$REGION" --image-id "$AMI" --instance-type "$TYPE" \
   --subnet-id "$SUBNET_ID" --security-group-ids "$SG_ID" --no-associate-public-ip-address \
   --iam-instance-profile Name="$PROFILE" \
   --block-device-mappings "[{\"DeviceName\":\"/dev/xvda\",\"Ebs\":{\"VolumeSize\":$VOL_GB,\"VolumeType\":\"gp3\",\"Iops\":$VOL_IOPS,\"Throughput\":$VOL_MBPS,\"DeleteOnTermination\":true}}]" \
