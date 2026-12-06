@@ -14,8 +14,11 @@ def single(f):
     out = {}
     for line in open(f):
         name, h, ts = line.strip().split(",", 2)
-        t = [int(x) for x in ts.split()]
-        out[name] = {"md5": h, "median_ms": statistics.median(t), "min_ms": min(t), "runs_ms": t}
+        allt = [int(x) for x in ts.split()]
+        t = [x for x in allt if x >= 0]  # -1 = failed run
+        if not t:
+            raise SystemExit(f"{f}: every timed run of {name} failed")
+        out[name] = {"md5": h, "median_ms": statistics.median(t), "min_ms": min(t), "runs_ms": allt, "failed_runs": len(allt) - len(t)}
     return out
 
 

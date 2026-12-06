@@ -72,8 +72,9 @@ mkdir -p $WORK/q; i=0
 while IFS= read -r line; do [ -n "$line" ] || continue; i=$((i + 1)); printf '%s\n' "$line" > $WORK/q/q$(printf %02d $i).sql; done < $WORK/queries.sql
 QS=$(cd $WORK/q && ls q*.sql | sort)
 cd $WORK/q
-ms(){ # run query file $1 once, print elapsed ms (curl wall time); output to $2
-  curl -sS --fail -m 3600 -o "${2:-/dev/null}" -w '%{time_total}' 'http://127.0.0.1:8123/' --data-binary @$1 | python3 -c "import sys; print(round(float(sys.stdin.read())*1000))"; }
+ms(){ # run query file $1 once, print elapsed ms (curl wall time), or -1 if the query failed; output to $2
+  local t; t=$(curl -sS --fail -m 3600 -o "${2:-/dev/null}" -w '%{time_total}' 'http://127.0.0.1:8123/' --data-binary @$1) || { echo -1; return 1; }
+  python3 -c "import sys; print(round(float(sys.argv[1]) * 1000))" "$t"; }
 
 # 6. ROUNDS rounds; each round = single-query suite (1 warm-up + RUNS timed runs per query)
 #    + concurrency sweep (CONC_LIST clients, DUR seconds each, all 43 queries round-robin)
@@ -103,7 +104,7 @@ if [ ! -f $WORK/res/cold.csv ] && [ -z "${SKIP_COLD:-}" ]; then
   for q in $QS; do
     docker restart ch >/dev/null; sync; echo 3 > /proc/sys/vm/drop_caches
     up || { log "WARN cold $q: server not up after restart, skipped"; continue; }
-    echo "${q%.sql},$(ms $q || echo -1)" >> $WORK/res/cold.tmp
+    echo "${q%.sql},$(ms $q)" >> $WORK/res/cold.tmp
   done
   mv $WORK/res/cold.tmp $WORK/res/cold.csv; log "cold done"
 fi

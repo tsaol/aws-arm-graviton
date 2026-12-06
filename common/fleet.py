@@ -30,8 +30,7 @@ JOBS = [(t, r) for r in range(1, A.reps + 1) for t in A.types.split(",")]
 os.makedirs(A.out, exist_ok=True)
 st = json.load(open(STATE)) if os.path.exists(STATE) else {}
 save = lambda: json.dump(st, open(STATE, "w"), indent=1)
-TZ = datetime.timezone(datetime.timedelta(hours=8))
-log = lambda *a: print(datetime.datetime.now(TZ).strftime("%H:%M"), *a, flush=True)
+log = lambda *a: print(datetime.datetime.now().astimezone().strftime("%H:%M"), *a, flush=True)
 aws = lambda *a: subprocess.run(["aws", "--region", REG, *a], capture_output=True, text=True)
 W = f"/root/{A.id}"
 
@@ -101,9 +100,11 @@ while True:
                 d = fetch(v["iid"])
                 if d and d.get("instance_type") == k.rsplit("-", 1)[0] and d.get("rounds"):
                     json.dump(d, open(os.path.join(A.out, f"{k}.json"), "w"), indent=1)
-                    aws("ec2", "terminate-instances", "--instance-ids", v["iid"])
-                    v["state"] = "done"; v["min"] = round((time.time() - v["t0"]) / 60)
-                    log("done", k, f"{v['min']} min, result saved, instance terminated")
+                    v["min"] = round((time.time() - v["t0"]) / 60)
+                    if aws("ec2", "terminate-instances", "--instance-ids", v["iid"]).returncode == 0:
+                        v["state"] = "done"; log("done", k, f"{v['min']} min, result saved, instance terminated")
+                    else:
+                        log("result saved but terminate failed, will retry:", k, v["iid"])
                 else:
                     log("fetch failed, will retry:", k)
             elif (lines and lines[0] in ("inactive", "failed")) or time.time() - v["t0"] > A.max_hours * 3600:
