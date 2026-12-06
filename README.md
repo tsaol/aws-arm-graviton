@@ -9,8 +9,10 @@ AWS Graviton（Arm）资料集合：包括 Graviton 的背景介绍、选型建�
 | StarRocks（OLAP） | r8g 对 r7i | −40% | 单查询 1.52× | [报告](starrocks/REPORT.md) |
 | StarRocks（OLAP） | r8g 对 r8i（最新一代 Intel） | −33% | 单查询 1.22× | [报告](starrocks/REPORT.md) |
 | StarRocks（OLAP） | m9g 对 m8g（Graviton5 对 Graviton4） | −15% | 单查询 1.33× | [报告](starrocks/REPORT.md) |
+| ClickHouse（OLAP） | r8g 对 r7i（4xlarge / 8xlarge） | −46% / −47% | 单查询 1.56× | [报告](clickhouse/REPORT.md) |
+| ClickHouse（OLAP） | m8g 对 m8i（4xlarge / 8xlarge） | −40% / −46% | 单查询 1.35× / 1.41× | [报告](clickhouse/REPORT.md) |
 
-以上均为 16 vCPU 机型的实测结果，每种机型 3 台；置信区间和测试条件见各报告。
+以上均为每种机型 3 台、每台 3 轮的实测结果（StarRocks 为 16 vCPU 机型，ClickHouse 为 16 和 32 vCPU 机型）；置信区间和测试条件见各报告。
 
 ## 指南
 
@@ -23,7 +25,7 @@ AWS Graviton（Arm）资料集合：包括 Graviton 的背景介绍、选型建�
 | 目录 | 工作负载 | 内容 | 状态 |
 | --- | --- | --- | --- |
 | [starrocks/](starrocks/) | OLAP 数据库 | StarRocks 4.1 SSB SF100：7 种 4xlarge 机型（Graviton5、Graviton4、Intel 7i/8i）× 3 台 × 3 轮 | 完成（2026-12-05） |
-| [clickhouse/](clickhouse/) | OLAP 数据库 | ClickHouse 26.8 ClickBench：14 种机型（r/m 系列 × 4xlarge、8xlarge）× 3 台 × 3 轮 | 测试中 |
+| [clickhouse/](clickhouse/) | OLAP 数据库 | ClickHouse 26.8 ClickBench：14 种机型（r/m 系列 × 4xlarge、8xlarge）× 3 台 × 3 轮 | 完成（2026-12-06） |
 
 ## 方法和工具
 

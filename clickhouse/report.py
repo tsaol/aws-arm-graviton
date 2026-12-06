@@ -7,6 +7,8 @@ Output: results/<run>/DATA.md, results/<run>/stats.json, results/<run>/fig/*.png
 Stats : instance value = mean over its rounds; per type = mean, SD, 95% CI (t, n-1) across instances;
         ratios = ratio of type means with a bootstrap 95% CI (resample instances within each type, 20k draws, seed 42).
         "geomean speed" = geometric mean over the 43 queries of the per-query median-time ratio.
+        Throughput and cost per query use the vCPU/2 client level: the highest level at which every query
+        succeeded on every type (at 2 x vCPU clients some queries fail on the m types; see section 3).
 Needs matplotlib (only for figures)."""
 import glob, json, math, os, random, re, statistics, sys
 
@@ -47,8 +49,9 @@ def inst_metrics(t, d):
             m[f"p95_{c}"] = statistics.mean(r["conc"][str(c)]["p95_ms"] for r in rs)
             m[f"ok_{c}"] = sum(r["conc"][str(c)]["ok"] for r in rs) / max(1, sum(r["conc"][str(c)]["queries"] for r in rs))
         m[f"qps_lvl{i}"] = m[f"qps_{c}"]  # level 0/1/2 = N/2, N, 2N clients
-    m["qps_top"] = m[f"qps_{top(t)}"]; m["p95_top"] = m[f"p95_{top(t)}"]
-    m["usd_per_1k"] = PRICES[t] / 3600 / m["qps_top"] * 1000
+    lo = str(conc_of(t)[0])
+    m["qps_main"] = m[f"qps_{lo}"]; m["p95_main"] = m[f"p95_{lo}"]
+    m["usd_per_1k"] = PRICES[t] / 3600 / m["qps_main"] * 1000
     return m
 
 
@@ -98,53 +101,87 @@ def norm(text):
     return "\n".join(sorted("\t".join(num(c) for c in line.split("\t")) for line in text.strip().splitlines()))
 
 
-exact, normed, differ = [], [], []
+# Queries whose ORDER BY ... LIMIT cuts through rows with equal sort keys: which of the tied rows come back is not
+# deterministic in ClickHouse (it changes between rounds on the same instance). For them, compare the sort-key column.
+TIE_KEY = {"q22": 2, "q31": 2, "q32": 2, "q33": 2, "q39": 1, "q40": 5, "q41": 2, "q42": 2}  # 0-based column of the ORDER BY count
+TIE_NOKEY = {"q25"}  # ORDER BY EventTime LIMIT 10, the sort key is not in the output
+import hashlib
+
+
+def res(d, q):
+    """Published JSON keeps only {"norm_md5", "keys"} per query (no result text); raw box output has the text."""
+    v = d["results"][q]
+    if isinstance(v, str):
+        k = TIE_KEY.get(q)
+        return {"norm_md5": hashlib.md5(norm(v).encode()).hexdigest(),
+                "keys": [l.split("\t")[k] for l in v.strip().splitlines()] if k is not None else None}
+    return v
+
+
+exact, normed, ties, differ = [], [], [], []
+ALL = [d for t in types for d in runs[t]]
 for q in QS:
-    md5 = {r["single"][q]["md5"] for t in types for d in runs[t] for r in d["rounds"]}
+    md5 = {r["single"][q]["md5"] for d in ALL for r in d["rounds"]}
     if len(md5) == 1:
-        exact.append(q); continue
-    (normed if len({norm(d["results"][q]) for t in types for d in runs[t]}) == 1 else differ).append(q)
+        exact.append(q)
+    elif len({res(d, q)["norm_md5"] for d in ALL}) == 1:
+        normed.append(q)
+    elif q in TIE_KEY and len({tuple(res(d, q)["keys"]) for d in ALL}) == 1:
+        ties.append(q)
+    elif q in TIE_NOKEY:
+        ties.append(q)
+    else:
+        differ.append(q)
+self_vary = sum(1 for d in ALL for q in QS if len({r["single"][q]["md5"] for r in d["rounds"]}) > 1)
 n_inst = sum(len(runs[t]) for t in types)
 
 fmt = lambda a, p=0: "—" if a is None else f"{a['mean']:,.{p}f} ± {a['ci']:,.{p}f}"
 c = lambda r: f"{r[0]:.2f}×（{r[1]:.2f}–{r[2]:.2f}）"
 L = [f"# 数据表：ClickHouse ClickBench {os.path.basename(RUN)}", "",
      f"- 实例数：{n_inst}（{len(types)} 种机型，每种 {'/'.join(sorted({str(len(runs[t])) for t in types}))} 台）；每台 {len(runs[types[0]][0]['rounds'])} 轮。",
-     f"- 结果核对（{len(QS)} 条查询 × {n_inst} 台 × 每轮）：{len(exact)} 条 md5 完全一致；{len(normed)} 条排序后、数值按 6 位有效数字比较一致"
-     + (f"（{', '.join(normed)}）" if normed else "") + f"；{len(differ)} 条不一致" + (f"（{', '.join(differ)}）" if differ else "") + "。",
+     f"- 结果核对（{len(QS)} 条查询 × {n_inst} 台 × 每轮）：{len(exact)} 条 md5 完全一致；{len(normed)} 条行排序后一致"
+     + (f"（{', '.join(normed)}）" if normed else "")
+     + f"；{len(ties)} 条的 `ORDER BY ... LIMIT` 截断在排序键相同的并列行上（{', '.join(ties)}），排序键的值在所有实例上一致，返回哪几行并列行不固定"
+     + f"（同一台实例的不同轮之间也会变化，共 {self_vary} 个实例×查询组合）；{len(differ)} 条不一致" + (f"（{', '.join(differ)}）" if differ else "") + "。",
      "- 表中 `a ± b` = 机型均值 ± 95% 置信区间半宽（t 分布，按实例计算）。", ""]
 L += ["## 1. 机型", "", "| 机型 | 处理器 | vCPU | 物理核 | 内存 (GiB) | 按需 USD/h |", "| --- | --- | --- | --- | --- | --- |"]
 for t in types:
     L.append(f"| {t} | {CHIP.get(t.split('.')[0], '')} | {vcpu(t)} | {cores(t)} | {runs[t][0]['mem_total_gib']:.0f} | {PRICES[t]:.4f} |")
-L += ["", "## 2. 主要指标（并发 = 2 × vCPU）", "",
-      "| 机型 | 43 条查询合计 (ms) | QPS @2×vCPU | P95 (ms) | 每千次查询 USD | 导入 1 亿行 (s) | 冷数据 43 条合计 (ms) | 轮间 CV |",
+L += ["", "## 2. 主要指标（吞吐和成本按 vCPU/2 个并发客户端计算）", "",
+      "| 机型 | 43 条查询合计 (ms) | QPS @vCPU/2 | P95 (ms) | 每千次查询 USD | 导入 1 亿行 (s) | 冷数据 43 条合计 (ms) | 轮间 CV |",
       "| --- | --- | --- | --- | --- | --- | --- | --- |"]
 for t in types:
-    L.append(f"| {t} | {fmt(agg(t, 'single_total_ms'))} | {fmt(agg(t, 'qps_top'), 2)} | {fmt(agg(t, 'p95_top'))} | {fmt(agg(t, 'usd_per_1k'), 4)} | "
+    L.append(f"| {t} | {fmt(agg(t, 'single_total_ms'))} | {fmt(agg(t, 'qps_main'), 2)} | {fmt(agg(t, 'p95_main'))} | {fmt(agg(t, 'usd_per_1k'), 4)} | "
              f"{fmt(agg(t, 'load_s'), 1)} | {fmt(agg(t, 'cold_total_ms'))} | {agg(t, 'round_cv_single')['mean']:.1%} |")
-L += ["", "## 3. 并发扫描：QPS（并发 = vCPU/2、vCPU、2×vCPU）", "", "| 机型 | 并发档位 | QPS | 成功率 |", "| --- | --- | --- | --- |"]
+okrate = lambda t, x: f"{agg(t, f'ok_{x}')['mean']:.1%}"
+L += ["", "## 3. 并发扫描（并发 = vCPU/2、vCPU、2×vCPU；QPS 只计成功的查询）", "", "| 机型 | 并发档位 | QPS | 成功率 |", "| --- | --- | --- | --- |"]
 for t in types:
-    ok = min(agg(t, f"ok_{x}")["mean"] for x in conc_of(t))
-    L.append(f"| {t} | {' / '.join(map(str, conc_of(t)))} | {' / '.join(fmt(agg(t, f'qps_{x}'), 2) for x in conc_of(t))} | {ok:.1%} |")
+    L.append(f"| {t} | {' / '.join(map(str, conc_of(t)))} | {' / '.join(fmt(agg(t, f'qps_{x}'), 2) for x in conc_of(t))} | "
+             f"{' / '.join(okrate(t, x) for x in conc_of(t))} |")
 
 PAIRS = [("r8g", "r7i"), ("r8g", "r8i"), ("m8g", "m7i"), ("m8g", "m8i"), ("m9g", "m7i"), ("m9g", "m8i"), ("m9g", "m8g"), ("r8g", "m8g")]
 ratios = {}
 L += ["", "## 4. 两两对比（比值 > 1 表示前者更好；括号内为 bootstrap 95% 置信区间）", "",
-      "| 规格 | 对比 | 单查询速度（合计） | 单查询速度（几何平均） | QPS @2×vCPU | 性价比 |", "| --- | --- | --- | --- | --- | --- |"]
+      "| 规格 | 对比 | 单查询速度（合计） | 单查询速度（几何平均） | QPS @vCPU/2 | 性价比 |", "| --- | --- | --- | --- | --- | --- |"]
 for s in SIZES:
     for a, b in PAIRS:
         ta, tb = f"{a}.{s}", f"{b}.{s}"
         if ta in M and tb in M:
             r = {"speed": ratio(ta, tb, "single_total_ms", False), "geo_speed": geo(ta, tb),
-                 "qps": ratio(ta, tb, "qps_top", True), "price_perf": ratio(ta, tb, "usd_per_1k", False)}
+                 "qps": ratio(ta, tb, "qps_main", True), "price_perf": ratio(ta, tb, "usd_per_1k", False),
+                 "cold": ratio(ta, tb, "cold_total_ms", False), "load": ratio(ta, tb, "load_s", False)}
             ratios[f"{ta}/{tb}"] = r
             L.append(f"| {s} | {a} 对 {b} | {c(r['speed'])} | {c(r['geo_speed'])} | {c(r['qps'])} | {c(r['price_perf'])} |")
+L += ["", "## 4b. 冷数据和导入（比值 > 1 表示前者更快）", "", "| 规格 | 对比 | 冷数据 43 条合计 | 导入 |", "| --- | --- | --- | --- |"]
+for k, r in ratios.items():
+    a, b = k.split("/")
+    L.append(f"| {a.split('.')[1]} | {a.split('.')[0]} 对 {b.split('.')[0]} | {c(r['cold'])} | {c(r['load'])} |")
 L += ["", "## 5. 规格扩展：8xlarge 对 4xlarge（同一机型家族）", "",
-      "| 家族 | 单查询速度（合计） | QPS @2×vCPU | 性价比 |", "| --- | --- | --- | --- |"]
+      "| 家族 | 单查询速度（合计） | QPS @vCPU/2 | 性价比 |", "| --- | --- | --- | --- |"]
 for f in FAMS:
     ta, tb = f"{f}.8xlarge", f"{f}.4xlarge"
     if ta in M and tb in M:
-        r = {"speed": ratio(ta, tb, "single_total_ms", False), "qps": ratio(ta, tb, "qps_top", True), "price_perf": ratio(ta, tb, "usd_per_1k", False)}
+        r = {"speed": ratio(ta, tb, "single_total_ms", False), "qps": ratio(ta, tb, "qps_main", True), "price_perf": ratio(ta, tb, "usd_per_1k", False)}
         ratios[f"{ta}/{tb}"] = r
         L.append(f"| {f} | {c(r['speed'])} | {c(r['qps'])} | {c(r['price_perf'])} |")
 for s in SIZES:
@@ -154,16 +191,16 @@ for s in SIZES:
     L += ["", f"## 6{'a' if s == SIZES[0] else 'b'}. 每条查询的热数据延迟中位数（{s}，ms，机型均值）", "", "| 查询 | " + " | ".join(t.split('.')[0] for t in ts) + " |", "| --- |" + " --- |" * len(ts)]
     for q in QS:
         L.append(f"| {q} | " + " | ".join(f"{statistics.mean(m['q'][q] for m in M[t]):.0f}" for t in ts) + " |")
-L += ["", "## 7. 每台实例", "", "| 实例 | 43 条合计 (ms) | QPS @2×vCPU | 导入 (s) | 冷数据 (ms) | 表大小 (GB) | 活动 part 数 | ClickHouse |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+L += ["", "## 7. 每台实例", "", "| 实例 | 43 条合计 (ms) | QPS @vCPU/2 | 导入 (s) | 冷数据 (ms) | 表大小 (GB) | 活动 part 数 | ClickHouse |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
 for t in types:
     for i, (d, m) in enumerate(zip(runs[t], M[t]), 1):
-        L.append(f"| {t} #{i} | {m['single_total_ms']:.0f} | {m['qps_top']:.2f} | {m['load_s']:.1f} | {m['cold_total_ms'] or '—'} | "
+        L.append(f"| {t} #{i} | {m['single_total_ms']:.0f} | {m['qps_main']:.2f} | {m['load_s']:.1f} | {m['cold_total_ms'] or '—'} | "
                  f"{d['load']['table_bytes'] / 1e9:.1f} | {d['load']['active_parts']} | {d['clickhouse']} |")
 d0 = runs[types[0]][0]
 L += ["", f"环境：AL2023 最新版（arm64 / x86_64 各一），内核 {d0['kernel']}，{d0['docker']}，ClickHouse {d0['clickhouse']}，ClickBench hits（{d0['load']['rows']:,} 行）。"]
 open(f"{RUN}/DATA.md", "w").write("\n".join(L) + "\n")
-keys = ["single_total_ms", "qps_top", "p95_top", "usd_per_1k", "load_s", "cold_total_ms", "round_cv_single", "qps_lvl0", "qps_lvl1", "qps_lvl2"]
-json.dump({"types": types, "n_inst": n_inst, "check": {"exact": exact, "normalised": normed, "differ": differ},
+keys = ["single_total_ms", "qps_main", "p95_main", "usd_per_1k", "load_s", "cold_total_ms", "round_cv_single", "qps_lvl0", "qps_lvl1", "qps_lvl2"]
+json.dump({"types": types, "n_inst": n_inst, "check": {"exact": exact, "normalised": normed, "ties": ties, "differ": differ, "self_vary": self_vary},
            "agg": {t: {k: agg(t, k) for k in keys} for t in types}, "ratios": ratios}, open(f"{RUN}/stats.json", "w"), indent=1)
 open(f"{RUN}/stats.json", "a").write("\n")
 
@@ -199,7 +236,7 @@ for ax, s in zip(axes, SIZES):
     ax.grid(axis="x", color=GRID, lw=0.8); ax.set_axisbelow(True); ax.set_xlim(0, xmax * 1.3)
     ax.set_title(s, color=INK, fontsize=10, loc="left"); ax.set_xlabel("USD per 1,000 queries (on-demand) — lower is better")
 axes[1].legend(handles=legend, frameon=False, fontsize=9, loc="upper left", bbox_to_anchor=(1.0, 1.0))
-fig.suptitle("ClickHouse ClickBench: cost per query at 2 × vCPU clients (mean ± 95% CI, n=3 instances)", color=INK, fontsize=11, x=0.01, ha="left")
+fig.suptitle("ClickHouse ClickBench: cost per query at vCPU/2 clients (mean ± 95% CI, n=3 instances)", color=INK, fontsize=11, x=0.01, ha="left")
 fig.tight_layout(); fig.savefig(f"{RUN}/fig/cost_per_query.png"); plt.close(fig)
 
 # Fig 2: QPS vs clients, small multiples by size and class
@@ -240,7 +277,16 @@ if all(agg(t, "cold_total_ms") for t in types):
         ax.text(i + w / 2, ca["mean"] / 1000, f"{ca['mean'] / 1000:.0f}", ha="center", va="bottom", fontsize=8, color=INK)
     ax.set_xticks(range(len(types))); ax.set_xticklabels(types, rotation=35, ha="right")
     ax.set_ylabel("seconds, sum of 43 queries"); ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True)
-    ax.legend(frameon=False, fontsize=9, loc="upper right")
+    ax.legend(frameon=False, fontsize=9, loc="upper left", bbox_to_anchor=(0.0, -0.36), ncol=2)
     ax.set_title("Warm vs cold query time (mean of 3 instances)", color=INK, fontsize=11, loc="left")
     fig.tight_layout(); fig.savefig(f"{RUN}/fig/warm_cold.png"); plt.close(fig)
 print("wrote", f"{RUN}/DATA.md", f"{RUN}/stats.json", f"{RUN}/fig/")
+
+
+if "--strip-results" in sys.argv:  # rewrite the input JSON files without result text (for publishing)
+    for f in sorted(glob.glob(f"{RUN}/*-*.json")):
+        d = json.load(open(f))
+        if d.get("schema") == 2 and any(isinstance(v, str) for v in d["results"].values()):
+            d["results"] = {q: res(d, q) for q in d["results"]}
+            json.dump(d, open(f, "w"), indent=1); open(f, "a").write("\n")
+    print("stripped result text from", RUN)
