@@ -2,6 +2,16 @@
 
 AWS Graviton（Arm）资料集合：包括 Graviton 的背景介绍、选型建议，以及各类工作负载在 Graviton 上的实测。每个目录是一个独立的主题，实测目录附带可复现的脚本、原始数据和报告。内容会持续增加。
 
+## 结论速览
+
+| 工作负载 | 对比 | 每查询成本 | 速度 | 详情 |
+| --- | --- | --- | --- | --- |
+| StarRocks（OLAP） | r8g 对 r7i | −40% | 单查询 1.52× | [报告](starrocks/REPORT.md) |
+| StarRocks（OLAP） | r8g 对 r8i（最新一代 Intel） | −33% | 单查询 1.22× | [报告](starrocks/REPORT.md) |
+| StarRocks（OLAP） | m9g 对 m8g（Graviton5 对 Graviton4） | −15% | 单查询 1.33× | [报告](starrocks/REPORT.md) |
+
+以上均为 16 vCPU 机型的实测结果，每种机型 3 台；置信区间和测试条件见各报告。
+
 ## 指南
 
 | 目录 | 内容 |
@@ -12,16 +22,26 @@ AWS Graviton（Arm）资料集合：包括 Graviton 的背景介绍、选型建�
 
 | 目录 | 工作负载 | 内容 | 状态 |
 | --- | --- | --- | --- |
-| [starrocks/](starrocks/) | OLAP 数据库 | StarRocks 4.1 SSB SF100：7 种 4xlarge 机型（Graviton5、Graviton4、Intel 7i/8i）× 3 台 × 3 轮。[正式报告](starrocks/REPORT.md)：r8g 对 r7i 每查询成本 −40% | 完成（2026-12-05） |
+| [starrocks/](starrocks/) | OLAP 数据库 | StarRocks 4.1 SSB SF100：7 种 4xlarge 机型（Graviton5、Graviton4、Intel 7i/8i）× 3 台 × 3 轮 | 完成（2026-12-05） |
 | clickhouse/ | OLAP 数据库 | ClickHouse 在 Graviton 与 x86 上的对比测试 | 计划中 |
 
-## 实测的共同原则
+## 方法和工具
 
-- 所有机型放在同一个子网，用同样的 vCPU、内存和 EBS 配置。
-- 使用同一个软件版本和官方的多架构镜像，不做针对某个架构的调优。
-- 除了看速度，还要核对结果：Arm 和 x86 的查询结果用 md5 比对。
-- 按“每查询成本”下结论，不只看延迟。价格用按需价，并写明取价日期。
-- 测试机放在私有子网，没有入站规则，只用 SSM 访问，不开 22 端口。测完就终止。
+- [docs/methodology.md](docs/methodology.md)：所有实测共同遵循的方法，包括对比对象、配置、流程、结果核对、统计、成本、安全和发布内容。
+- [docs/new-workload.md](docs/new-workload.md)：新增工作负载时的目录结构、`bench.sh` 约定、报告结构和发布前检查清单。
+- [common/](common/)：通用的启动实例和查看进度脚本。`launch.sh` 在私有子网中启动一台测试机，并通过 user-data 自动执行测试；`status.sh` 通过 SSM 查看进度和结果。
+- [tools/check.sh](tools/check.sh)：仓库自检，包括环境标识扫描、脚本语法、本地链接，以及从原始数据重新计算统计结果。每次提交前运行，GitHub Actions 也会运行。
+
+## 目录结构
+
+```text
+aws-arm-graviton/
+├── graviton/          # 指南：Graviton 说明
+├── starrocks/         # 实测：脚本、报告、results/<日期>/
+├── common/            # 各实测共用的 launch.sh、status.sh
+├── docs/              # 实测方法、新增工作负载的说明
+└── tools/check.sh     # 仓库自检
+```
 
 ## 许可证
 

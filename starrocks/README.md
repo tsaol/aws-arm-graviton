@@ -38,16 +38,16 @@ export SUBNET_ID=<私有子网>  SG_ID=<无入站规则的 SG>  PROFILE=<只带 
 ./launch.sh r7i.4xlarge
 ./status.sh i-xxx i-yyy            # 看进度（约 35–45 分钟跑完）
 SUMMARY=1 ./status.sh i-xxx i-yyy  # 跑完后看 summary.json，存成 results/<日期>/<机型>-<序号>.json（如 r8g.4xlarge-1.json）
-python3 report.py results/<日期>      # 生成 DATA.md、stats.json 和 fig/（需要 matplotlib）
+pip install -r requirements.txt && python3 report.py results/<日期>   # 生成 DATA.md、stats.json 和 fig/
 aws ec2 terminate-instances --instance-ids i-xxx i-yyy   # 测完一定要终止（自动停机后 EBS 仍然收费）
 ```
 
-`launch.sh` 把测试注册成开机自动运行的 systemd 服务。机器重启后会自动继续运行，并跳过已生成的数据；`summary.json` 生成后不再运行。
+`launch.sh` 和 `status.sh` 只设置 StarRocks 的测试参数，实际工作由 [../common/](../common/) 中的同名脚本完成。`launch.sh` 把测试注册成开机自动运行的 systemd 服务。机器重启后会自动继续运行，并跳过已生成的数据；`summary.json` 生成后，测试不再运行。
 
 如需在本机先小规模试运行（需要 docker、gcc、make、mysql 客户端）：
 
 ```bash
-sudo env SF=1 CHUNKS=4 CONC=4 DUR=30 RUNS=2 SKIP_PKG=1 WORK=$PWD/work bash bench.sh
+sudo env SF=1 CHUNKS=4 CONC_LIST=4 DUR=30 RUNS=2 SKIP_PKG=1 WORK=$PWD/work bash bench.sh
 ```
 
 ## 注意事项
