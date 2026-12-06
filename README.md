@@ -23,13 +23,14 @@ AWS Graviton（Arm）资料集合：包括 Graviton 的背景介绍、选型建�
 | 目录 | 工作负载 | 内容 | 状态 |
 | --- | --- | --- | --- |
 | [starrocks/](starrocks/) | OLAP 数据库 | StarRocks 4.1 SSB SF100：7 种 4xlarge 机型（Graviton5、Graviton4、Intel 7i/8i）× 3 台 × 3 轮 | 完成（2026-12-05） |
-| clickhouse/ | OLAP 数据库 | ClickHouse 在 Graviton 与 x86 上的对比测试 | 计划中 |
+| [clickhouse/](clickhouse/) | OLAP 数据库 | ClickHouse 26.8 ClickBench：14 种机型（r/m 系列 × 4xlarge、8xlarge）× 3 台 × 3 轮 | 测试中 |
 
 ## 方法和工具
 
 - [docs/methodology.md](docs/methodology.md)：所有实测共同遵循的方法，包括对比对象、配置、流程、结果核对、统计、成本、安全和发布内容。
 - [docs/new-workload.md](docs/new-workload.md)：新增工作负载时的目录结构、`bench.sh` 约定、报告结构和发布前检查清单。
-- [common/](common/)：通用的启动实例和查看进度脚本。`launch.sh` 在私有子网中启动一台测试机，并通过 user-data 自动执行测试；`status.sh` 通过 SSM 查看进度和结果。
+- [kiro-power/](kiro-power/graviton-workload-migration/)：Kiro Power，借助 Arm MCP Server 和本仓库的脚本，把“检查 arm64 兼容性 → 对比测试 → 输出报告”三步交给 AI 助手执行。
+- [common/](common/)：通用脚本。`launch.sh` 在私有子网中启动一台测试机，并通过 user-data 自动执行测试；`status.sh` 通过 SSM 查看进度和结果；`fleet.py` 执行整批测试，测试完成后取回结果并终止实例。
 - [tools/check.sh](tools/check.sh)：仓库自检，包括环境标识扫描、脚本语法、本地链接，以及从原始数据重新计算统计结果。每次提交前运行，GitHub Actions 也会运行。
 
 ## 目录结构
@@ -38,7 +39,9 @@ AWS Graviton（Arm）资料集合：包括 Graviton 的背景介绍、选型建�
 aws-arm-graviton/
 ├── graviton/          # 指南：Graviton 说明
 ├── starrocks/         # 实测：脚本、报告、results/<日期>/
-├── common/            # 各实测共用的 launch.sh、status.sh
+├── clickhouse/        # 实测：脚本、报告、results/<日期>/
+├── common/            # 各实测共用的 launch.sh、status.sh、fleet.py
+├── kiro-power/        # Kiro Power：graviton-workload-migration
 ├── docs/              # 实测方法、新增工作负载的说明
 └── tools/check.sh     # 仓库自检
 ```

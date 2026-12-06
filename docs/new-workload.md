@@ -37,6 +37,12 @@ BENCH_ENV="SF=$SF CHUNKS=16 CONC_LIST=\"$CONC_LIST\" DUR=$DUR RUNS=$RUNS ROUNDS=
 
 调试时可以用 `PRINT_USERDATA=1` 查看生成的 user-data，用 `DRY_RUN=1` 只检查参数和权限、不创建实例。
 
+整批测试用 [common/fleet.py](../common/fleet.py) 执行：它按机型和台数启动全部实例（遇到配额或容量不足时等待后重试），通过 SSM 查看进度，测试完成后取回 `res/summary.json` 并终止实例。测试中途退出的实例会被标记出来并保留，供排查后手动终止。
+
+```bash
+python3 common/fleet.py --workload <workload> --id <ID> --types m8g.4xlarge,m7i.4xlarge --reps 3 --out <workload>/results/<日期>
+```
+
 ## 3. 报告结构
 
 `REPORT.md` 按以下章节编写，用语为正式的书面语：

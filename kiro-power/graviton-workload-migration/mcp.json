@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "arm-mcp": {
+      "type": "stdio",
+      "command": "docker",
+      "args": ["run", "--rm", "-i", "--pull=always", "-v", "${ARM_MCP_WORKSPACE}:/workspace", "armlimited/arm-mcp"],
+      "env": {}
+    }
+  }
+}

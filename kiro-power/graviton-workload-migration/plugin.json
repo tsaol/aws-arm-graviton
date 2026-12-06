@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "graviton-workload-migration",
+  "version": "0.1.0",
+  "description": "Move a workload from x86 to AWS Graviton with evidence: check container images and code for arm64 support, run a repeatable A/B test on EC2 (Graviton vs x86, several instances per type), and write a report with confidence intervals and cost per query.",
+  "author": {
+    "name": "tsaol",
+    "url": "https://github.com/tsaol"
+  },
+  "keywords": [
+    "graviton",
+    "arm64",
+    "aarch64",
+    "x86 to arm",
+    "migrate to graviton",
+    "graviton migration",
+    "price performance",
+    "benchmark",
+    "a/b test",
+    "ec2 instance choice",
+    "r8g",
+    "m8g",
+    "m9g",
+    "迁移到 arm64",
+    "迁移到 graviton",
+    "graviton 迁移",
+    "性价比测试"
+  ],
+  "homepage": "https://github.com/tsaol/aws-arm-graviton",
+  "repository": "https://github.com/tsaol/aws-arm-graviton",
+  "license": "Apache-2.0"
+}
