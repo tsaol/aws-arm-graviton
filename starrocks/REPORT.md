@@ -48,7 +48,7 @@
 | m7i.4xlarge | 第 4 代 Intel Xeon 可扩展（Platinum 8488C） | 16 | 8 × 2 | 64 | 1.0416 |
 
 - 处理器型号来自每台机器的 `lscpu`。物理核数和每核线程数来自 EC2 `describe-instance-types`：Intel 是 8 核 × 2 线程（超线程），Graviton 是 16 核 × 1 线程。
-- 价格是 Linux 按需价，2026-12-05 取自 AWS 公开价格数据，没有考虑 Savings Plans 和预留实例。按需价格各地不同，机型之间的比值更有参考价值；评估时请用自己的价格重算每查询成本。
+- 价格是 Linux 按需价，2026-12-05 取自 AWS 公开价格数据，没有考虑 Savings Plans 和预留实例。按需价格各地不同，机型之间的比值更有参考价值；评估时请用自己的价格重算每查询成本。官方价格以 [Amazon EC2 按需价格页](https://aws.amazon.com/ec2/pricing/on-demand/) 为准。
 - 各代 Graviton 的区别见 [../graviton/](../graviton/)。
 
 ## 4. 测试负载：SSB SF100
@@ -236,7 +236,7 @@ lineorder.lo_orderdate → dates.d_datekey
 - **只测了 SSB**：SSB 是星型模型上的扫描和聚合。高并发点查、复杂 ETL、物化视图刷新、存算分离（shared-data）、数据湖外表这些场景都没有测。
 - **默认配置**：没有针对任何架构调优（比如 `pipeline_dop`、内存参数），只用了官方镜像。不同的编译选项可能带来不同的结果。
 - **样本量**：每种机型 3 台、每台 3 轮，都在同一个子网、同一天。置信区间只反映这些样本，不包括不同日期、不同底层主机或 Spot 实例的波动。
-- **价格**：只用了按需价。用 Savings Plans 或预留实例时，各机型的折扣比例不同，性价比要重新计算。
+- **价格**：只用了按需价。用 Savings Plans 或预留实例时，各机型的折扣比例不同，性价比要重新计算（折扣见 [Savings Plans 价格页](https://aws.amazon.com/savingsplans/compute-pricing/)）。
 - **冷数据测试**：每条查询前都重启 StarRocks，所以冷数据耗时里包含重启后首次访问的元数据开销。这个结果适合在机型之间横向比较，不能当作生产环境冷查询的绝对延迟。
 
 ## 9. 复现
