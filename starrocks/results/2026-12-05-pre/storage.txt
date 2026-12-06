@@ -1,0 +1,4 @@
+# measured 2026-12-05 after the run, inside the StarRocks container:
+#   du -sh /data/deploy/starrocks/be/storage ; free -g (host)
+m8g.4xlarge  BE storage 40G   host memory total 61G, buff/cache 23G
+r8g.4xlarge  BE storage 39G   host memory total 123G, buff/cache 39G

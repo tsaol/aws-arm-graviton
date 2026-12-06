@@ -1,0 +1,91 @@
+{
+ "arch": "aarch64",
+ "cpu": "CPU(s): 16\nBIOS Model name: AWS Graviton5",
+ "sf": 100,
+ "load": {
+  "dims_s": 2.2,
+  "lineorder_s": 94.0,
+  "lineorder_rows": 600037902,
+  "lineorder_GB": 62.69,
+  "MBps": 666.7
+ },
+ "single": {
+  "q1.1": {
+   "md5": "7e3c2db3537f",
+   "median_ms": 476,
+   "min_ms": 464
+  },
+  "q1.2": {
+   "md5": "cb3918cfe177",
+   "median_ms": 421,
+   "min_ms": 394
+  },
+  "q1.3": {
+   "md5": "7e7815b4defd",
+   "median_ms": 376,
+   "min_ms": 314
+  },
+  "q2.1": {
+   "md5": "6113a487cb1b",
+   "median_ms": 551,
+   "min_ms": 510
+  },
+  "q2.2": {
+   "md5": "3c31a40f3912",
+   "median_ms": 504,
+   "min_ms": 491
+  },
+  "q2.3": {
+   "md5": "a98ff79da152",
+   "median_ms": 454,
+   "min_ms": 435
+  },
+  "q3.1": {
+   "md5": "7b2f08bb7331",
+   "median_ms": 729,
+   "min_ms": 692
+  },
+  "q3.2": {
+   "md5": "c4c656582af2",
+   "median_ms": 579,
+   "min_ms": 555
+  },
+  "q3.3": {
+   "md5": "9f212b95ba2b",
+   "median_ms": 522,
+   "min_ms": 494
+  },
+  "q3.4": {
+   "md5": "de954d4b2c2b",
+   "median_ms": 278,
+   "min_ms": 276
+  },
+  "q4.1": {
+   "md5": "9a79de683a52",
+   "median_ms": 1136,
+   "min_ms": 1096
+  },
+  "q4.2": {
+   "md5": "8c8242874760",
+   "median_ms": 1141,
+   "min_ms": 1122
+  },
+  "q4.3": {
+   "md5": "d128b415a929",
+   "median_ms": 899,
+   "min_ms": 885
+  }
+ },
+ "single_total_median_ms": 8066,
+ "conc": {
+  "clients": 32,
+  "dur_s": 300,
+  "queries": 685,
+  "ok": 685,
+  "qps": 2.28,
+  "p50_ms": 11651,
+  "p95_ms": 44829,
+  "p99_ms": 48515
+ }
+}
+

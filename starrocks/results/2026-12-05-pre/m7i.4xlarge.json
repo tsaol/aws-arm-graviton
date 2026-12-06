@@ -1,0 +1,91 @@
+{
+ "arch": "x86_64",
+ "cpu": "CPU(s): 16\nModel name: Intel(R) Xeon(R) Platinum 8488C\nBIOS Model name: Intel(R) Xeon(R) Platinum 8488C",
+ "sf": 100,
+ "load": {
+  "dims_s": 2.4,
+  "lineorder_s": 100.5,
+  "lineorder_rows": 600037902,
+  "lineorder_GB": 62.69,
+  "MBps": 623.6
+ },
+ "single": {
+  "q1.1": {
+   "md5": "7e3c2db3537f",
+   "median_ms": 698,
+   "min_ms": 655
+  },
+  "q1.2": {
+   "md5": "cb3918cfe177",
+   "median_ms": 662,
+   "min_ms": 585
+  },
+  "q1.3": {
+   "md5": "7e7815b4defd",
+   "median_ms": 586,
+   "min_ms": 544
+  },
+  "q2.1": {
+   "md5": "6113a487cb1b",
+   "median_ms": 783,
+   "min_ms": 740
+  },
+  "q2.2": {
+   "md5": "3c31a40f3912",
+   "median_ms": 777,
+   "min_ms": 697
+  },
+  "q2.3": {
+   "md5": "a98ff79da152",
+   "median_ms": 691,
+   "min_ms": 660
+  },
+  "q3.1": {
+   "md5": "7b2f08bb7331",
+   "median_ms": 1149,
+   "min_ms": 1105
+  },
+  "q3.2": {
+   "md5": "c4c656582af2",
+   "median_ms": 834,
+   "min_ms": 776
+  },
+  "q3.3": {
+   "md5": "9f212b95ba2b",
+   "median_ms": 735,
+   "min_ms": 659
+  },
+  "q3.4": {
+   "md5": "de954d4b2c2b",
+   "median_ms": 496,
+   "min_ms": 477
+  },
+  "q4.1": {
+   "md5": "9a79de683a52",
+   "median_ms": 1790,
+   "min_ms": 1706
+  },
+  "q4.2": {
+   "md5": "8c8242874760",
+   "median_ms": 1733,
+   "min_ms": 1721
+  },
+  "q4.3": {
+   "md5": "d128b415a929",
+   "median_ms": 1341,
+   "min_ms": 1273
+  }
+ },
+ "single_total_median_ms": 12275,
+ "conc": {
+  "clients": 32,
+  "dur_s": 300,
+  "queries": 411,
+  "ok": 411,
+  "qps": 1.37,
+  "p50_ms": 18913,
+  "p95_ms": 67663,
+  "p99_ms": 72243
+ }
+}
+
