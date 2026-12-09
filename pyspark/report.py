@@ -86,3 +86,74 @@ json.dump({"check_ok": check_ok, "machines": [n for n, _ in checks], "times": T,
           open(f"{RUN}/stats.json", "w"), indent=1, sort_keys=True)
 open(f"{RUN}/stats.json", "a").write("\n")
 print("wrote", f"{RUN}/DATA.md", "check_ok", check_ok)
+
+# --- figures (matplotlib only here, so the tables above work without it)
+import matplotlib  # noqa: E402
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+# Colour per machine, fixed by family (validated for colour-vision deficiency on white):
+# Graviton blue; the newer Intel orange, the older Intel dark brown.
+COL = {"m8g": "#257de0", "m8i": "#e8620f", "m7i": "#9c3d06"}
+INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+plt.rcParams.update({"font.size": 10, "axes.edgecolor": AXIS, "axes.labelcolor": INK2, "xtick.color": INK2,
+                     "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 150})
+os.makedirs(f"{RUN}/fig", exist_ok=True)
+own = [j for j in jobs if not j.startswith("example:")]
+exs = [j for j in jobs if j.startswith("example:")]
+fam = lambda t: t.split(".")[0]
+col = lambda t: COL.get(fam(t), "#888888")
+mean = lambda v: statistics.mean(v) if v else float("nan")
+sd = lambda v: statistics.stdev(v) if len(v) > 1 else 0.0
+
+
+def total(t, js):  # per-round sums over a job group, rounds with a failure left out
+    return [sum(r["jobs"][j]["secs"] for j in js) for r in next(b for b in boxes if b["instance_type"] == t)["rounds"]
+            if all(r["jobs"][j]["rc"] == 0 for j in js)]
+
+
+labels = own + ["6 Spark examples (sum)"]
+ORDER = ["m8g", "m8i", "m7i"]
+ftypes = sorted(types, key=lambda t: ORDER.index(fam(t)) if fam(t) in ORDER else 9)
+vals = {t: [T[t][j] for j in own] + [total(t, exs)] for t in ftypes}
+
+# Fig 1: wall time per job, grouped horizontal bars (lower is better)
+fig, ax = plt.subplots(figsize=(8, 5.6)); h = 0.26
+for k, t in enumerate(ftypes):
+    ys = [i + (k - (len(ftypes) - 1) / 2) * h for i in range(len(labels))]
+    ms_ = [mean(v) for v in vals[t]]
+    sds = [sd(v) for v in vals[t]]
+    ax.barh(ys, ms_, height=h - 0.03, xerr=sds, color=col(t), label=t,
+            error_kw={"ecolor": INK2, "lw": 0.8, "capsize": 2})
+    for y, m, e in zip(ys, ms_, sds):
+        ax.text(m + e + 0.8, y, f"{m:.0f}", va="center", fontsize=7.5, color=INK)
+ax.set_yticks(range(len(labels))); ax.set_yticklabels(labels); ax.invert_yaxis()
+ax.set_xlabel(f"seconds per job, SCALE={boxes[0]['rounds'][0]['scale']:g} (mean ± SD of {len(boxes[0]['rounds'])} rounds) — lower is better")
+ax.grid(axis="x", color=GRID, lw=0.8); ax.set_axisbelow(True)
+ax.set_title("PySpark jobs: wall time on 8 vCPU machines (includes ~5 s Spark start-up)", color=INK, fontsize=11, loc="left")
+ax.legend(frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=len(ftypes))
+fig.tight_layout(); fig.savefig(f"{RUN}/fig/time_by_job.png"); plt.close(fig)
+
+# Fig 2: cost change of the arm64 machine against each x86 machine (negative = arm64 cheaper)
+if arm and x86:
+    a = arm[0]
+    glabels = own + ["5 compute jobs (sum)", "6 Spark examples (sum)"]
+    def per(t, j):
+        return mean(T[t][j]) if j in T[t] else mean(total(t, own if j.startswith("5 ") else exs))
+    fig, ax = plt.subplots(figsize=(8, 5.6)); h = 0.36
+    x86f = [t for t in ftypes if t in x86]
+    for k, x in enumerate(x86f):
+        ch = [(per(a, j) * PRICES[a]) / (per(x, j) * PRICES[x]) - 1 for j in glabels]
+        ys = [i + (k - (len(x86f) - 1) / 2) * h for i in range(len(glabels))]
+        ax.barh(ys, [c * 100 for c in ch], height=h - 0.04, color=col(x), label=f"{a} vs {x}")
+        for y, c in zip(ys, ch):
+            ax.text(c * 100 + (1 if c >= 0 else -1), y, (f"{c:+.0%}" if round(c * 100) != 0 else "0%"), va="center", ha="left" if c >= 0 else "right", fontsize=7.5, color=INK)
+    ax.axvline(0, color=INK2, lw=1)
+    ax.set_yticks(range(len(glabels))); ax.set_yticklabels(glabels); ax.invert_yaxis()
+    lo = min(ax.get_xlim()[0], -45); ax.set_xlim(lo - 8, max(ax.get_xlim()[1], 25) + 8)
+    ax.set_xlabel("cost per run of the job, on-demand price × time (%) — negative: Graviton is cheaper")
+    ax.grid(axis="x", color=GRID, lw=0.8); ax.set_axisbelow(True)
+    ax.set_title(f"{a} (Graviton4) cost per job compared with Intel", color=INK, fontsize=11, loc="left")
+    ax.legend(frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=len(x86f))
+    fig.tight_layout(); fig.savefig(f"{RUN}/fig/cost_change.png"); plt.close(fig)
+print("wrote", f"{RUN}/fig/")

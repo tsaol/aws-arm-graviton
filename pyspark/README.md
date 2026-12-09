@@ -24,6 +24,14 @@
 
 ## 3. 迁移步骤
 
+```mermaid
+flowchart LR
+  A["1. 盘点依赖<br/>check_deps.py<br/>Porting Advisor"] --> B["2. 准备 arm64 环境<br/>EMR / EMR Serverless / EKS"]
+  B --> C["3. 对比验证<br/>结果、耗时、成本"]
+  C --> D["4. 分批切换<br/>保留 x86 用于回退"]
+  C -. 结果不一致 .-> A
+```
+
 1. **盘点依赖**：对 `requirements.txt`、任务使用的 jar 和 Python 环境运行 [check_deps.py](check_deps.py)，必要时再运行 Porting Advisor for Graviton 扫描源码（见第 4 节）。
 2. **准备 arm64 环境**：
    - Amazon EMR on EC2：把主节点、核心节点和任务节点的机型换成 Graviton 机型（例如 m8g、r8g）。
@@ -165,6 +173,12 @@ spark.shuffle.service.db.backend ROCKSDB
 | 6 个官方示例合计 | 69.2 | 49.9 | 58.4 | 0.72× / +18% | 0.84× / +5% |
 
 速度比 > 1 表示 m8g 更快；每轮成本（按需单价 × 耗时）的变化为负值表示 m8g 更便宜。
+
+![各任务耗时](results/2026-12-09/fig/time_by_job.png)
+
+![各任务每轮成本变化](results/2026-12-09/fig/cost_change.png)
+
+上图为各任务耗时（越短越好，误差线为 3 轮的标准差），下图为 m8g 相对两种 Intel 机型的每轮成本变化（负值表示 m8g 更便宜）。两张图由 [report.py](report.py) 生成。
 
 - **逐行 Python UDF 上 Graviton 优势最大**：python_udf 在 m8g 上比 m8i 快 24%，比 m7i 快 49%。这个任务的时间主要花在 8 个 Python worker 进程上，m8g 的 8 个 vCPU 都是物理核，Intel 机型是 4 个物理核开启超线程。
 - **JVM 内计算和向量化 UDF 上 m8i 稍快**：在 etl、ml_pipeline、pandas_udf、sklearn_infer 上，m8g 的速度是 m8i 的 0.85–0.94 倍；由于 m8g 单价低 15%，每轮成本持平或更低。与上一代 m7i 相比，m8g 在这几项上持平或更快。
