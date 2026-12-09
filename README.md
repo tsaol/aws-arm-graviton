@@ -11,8 +11,8 @@ AWS Graviton（Arm）资料集合：包括 Graviton 的背景介绍、选型建�
 | StarRocks（OLAP） | m9g 对 m8g（Graviton5 对 Graviton4） | −15% | 单查询 1.33× | [报告](starrocks/REPORT.md) |
 | ClickHouse（OLAP） | r8g 对 r7i（4xlarge / 8xlarge） | −46% / −47% | 单查询 1.56× | [报告](clickhouse/REPORT.md) |
 | ClickHouse（OLAP） | m8g 对 m8i（4xlarge / 8xlarge） | −40% / −46% | 单查询 1.35× / 1.41× | [报告](clickhouse/REPORT.md) |
-| PySpark（数据处理） | m8g 对 m7i（2xlarge） | −21% | 合计 1.13× | [指南](pyspark/README.md) |
-| PySpark（数据处理） | m8g 对 m8i（2xlarge） | −11% | 合计 0.95× | [指南](pyspark/README.md) |
+| PySpark（数据处理） | m8g 对 m7i（2xlarge，单台） | −21% | 合计 1.13× | [指南](pyspark/README.md) |
+| PySpark（数据处理） | m8g 对 m8i（2xlarge，单台） | −11% | 合计 0.95×（Graviton 稍慢，单价低） | [指南](pyspark/README.md) |
 
 - StarRocks、ClickHouse：每种机型 3 台、每台 3 轮（StarRocks 为 16 vCPU 机型，ClickHouse 为 16 和 32 vCPU 机型），成本为每查询成本，置信区间和测试条件见各报告。
 - PySpark：每种机型 1 台、3 轮，8 vCPU 单机模式，成本和速度按 5 个计算任务的合计耗时计算；不同任务差异较大（逐行 Python UDF 上 Graviton 优势最大），详见指南 6.3 节。
