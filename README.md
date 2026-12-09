@@ -26,7 +26,7 @@ AWS Graviton（Arm）资料集合：包括 Graviton 的背景介绍、选型建�
 | --- | --- | --- | --- |
 | [starrocks/](starrocks/) | OLAP 数据库 | StarRocks 4.1 SSB SF100：7 种 4xlarge 机型（Graviton5、Graviton4、Intel 7i/8i）× 3 台 × 3 轮 | 完成（2026-12-05） |
 | [clickhouse/](clickhouse/) | OLAP 数据库 | ClickHouse 26.8 ClickBench：14 种机型（r/m 系列 × 4xlarge、8xlarge）× 3 台 × 3 轮 | 完成（2026-12-06） |
-| [pyspark/](pyspark/) | 数据处理 | PySpark 任务迁移指南：依赖盘点工具（check_deps.py、Porting Advisor 对比）、常见问题，以及 11 个测试任务在 arm64 和 x86_64 上的结果核对 | 完成兼容性测试（2026-12-09），性能对比未做 |
+| [pyspark/](pyspark/) | 数据处理 | PySpark 任务迁移指南：依赖盘点工具（check_deps.py、Porting Advisor 对比）、常见问题，以及 11 个测试任务在 arm64 和 x86_64 上的结果核对 | 完成（2026-12-09）：兼容性测试，以及 3 种 2xlarge 机型的单机耗时和成本对比 |
 
 ## 方法和工具
 

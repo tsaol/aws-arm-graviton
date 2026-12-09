@@ -85,7 +85,7 @@ pip 找不到对应架构的 wheel 时，会下载源码包并尝试在本机编
 - 打开 LevelDB 失败，报错为 `UnsatisfiedLinkError ... can't load AMD 64-bit .so on a AARCH64-bit platform`，且 JVM 随即退出。
 - 打开 RocksDB 成功。
 
-根据 [Spark 3.5 配置文档](https://spark.apache.org/docs/3.5.7/configuration.html)，外部 shuffle 服务本地数据库的后端由 `spark.shuffle.service.db.backend` 指定，默认值为 `LEVELDB`；文档注明，是否启用该数据库的参数 `spark.shuffle.service.db.enabled` 只对独立部署模式有效。History Server 的 `spark.history.store.hybridStore.diskBackend` 默认已是 `ROCKSDB`。
+根据 [Spark 3.5 配置文档](https://spark.apache.org/docs/3.5.10/configuration.html)，外部 shuffle 服务本地数据库的后端由 `spark.shuffle.service.db.backend` 指定，默认值为 `LEVELDB`；文档注明，是否启用该数据库的参数 `spark.shuffle.service.db.enabled` 只对独立部署模式有效。History Server 的 `spark.history.store.hybridStore.diskBackend` 默认已是 `ROCKSDB`。
 
 在 arm64 上使用独立部署模式的外部 shuffle 服务时，应设置下面的参数。自建 YARN 集群使用开源 Spark 3.x 的外部 shuffle 服务时，也建议检查这一项；本次没有测试 YARN 和 Amazon EMR 上的情况。
 

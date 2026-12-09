@@ -22,11 +22,12 @@ done
 TOKEN=$(curl -s -m 2 -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 60")
 export ITYPE=$(curl -s -m 2 -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-type)
 python3 - <<'PY' > res/summary.tmp
-import glob, json, os, platform, subprocess
+import glob, json, os, platform, re, subprocess
 sh = lambda c: subprocess.run(c, shell=True, capture_output=True, text=True).stdout.strip()
 load = lambda f: json.load(open(f))
 check = load("res/check.json")
-rounds = [load(f) for f in sorted(glob.glob("res/r*.json"), key=lambda f: int(f[5:-5]))]
+rnum = lambda f: int(re.fullmatch(r"res/r(\d+)\.json", f).group(1))
+rounds = [load(f) for f in sorted(glob.glob("res/r[0-9]*.json"), key=rnum)]
 for r in rounds:  # timed rounds: keep times and digests, drop the full results (they are in check)
     for j in r["jobs"].values():
         j.pop("result", None)

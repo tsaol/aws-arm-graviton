@@ -26,15 +26,21 @@ def elf_arch(head):
     return EM.get(struct.unpack("<H" if head[5] == 1 else ">H", head[18:20])[0], "other")
 
 
-def scan_zip(z, label, out):
+MAX_NESTED_BYTES = 512 * 1024 * 1024  # nested archives larger than this are not opened
+
+
+def scan_zip(z, label, out, depth=0):
     archs = {}
     for n in z.namelist():
         if NATIVE.search(n):
             a = elf_arch(z.open(n).read(20))
             if a:
                 archs.setdefault(a, []).append(n)
-        elif n.endswith((".jar", ".whl", ".zip")):  # nested (fat jars, wheels in zips)
-            scan_zip(zipfile.ZipFile(io.BytesIO(z.read(n))), f"{label}!{n}", out)
+        elif n.endswith((".jar", ".whl", ".zip")) and depth < 3:  # nested (fat jars, wheels in zips)
+            if z.getinfo(n).file_size > MAX_NESTED_BYTES:
+                print(f"skip    {label}!{n}: nested archive larger than {MAX_NESTED_BYTES >> 20} MB")
+                continue
+            scan_zip(zipfile.ZipFile(io.BytesIO(z.read(n))), f"{label}!{n}", out, depth + 1)
     if archs:
         out.append((label, archs))
 

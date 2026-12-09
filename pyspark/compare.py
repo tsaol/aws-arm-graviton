@@ -49,7 +49,7 @@ def main():
         if not ok:
             rows.append((name, f"rc {a['rc']}/{b['rc']}", "—", "—", "—")); bad += 1; continue
         exact = a["exact"] == b["exact"]
-        if "round" in a:
+        if "round" in a and "round" in b:
             same = a["round"] == b["round"]
             rel, where = max_rel(a["result"], b["result"])
             rels = "0" if rel == 0 else f"{rel:.1e} ({where})"

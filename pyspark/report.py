@@ -18,8 +18,7 @@ RUN = sys.argv[1]
 PRICES = json.load(open(f"{RUN}/prices.json"))
 boxes = [json.load(open(f)) for f in sorted(glob.glob(f"{RUN}/*-[0-9]*.json"))]
 boxes = [b for b in boxes if b.get("workload") == "pyspark"]
-order = {"g": 0, "i": 1}
-boxes.sort(key=lambda b: (order.get(b["instance_type"][2], 9), b["instance_type"]))
+boxes.sort(key=lambda b: (b["arch"] != "aarch64", b["instance_type"]))  # arm64 first
 extra = []  # run.sh outputs of other machines (results/<run>/extra/*.json): used only for the result check
 for f in sorted(glob.glob(f"{RUN}/extra/*.json")):
     e = json.load(open(f)); e["label"] = os.path.basename(f)[:-5]; extra.append(e)
@@ -56,16 +55,18 @@ T = {}
 for b in boxes:
     t = b["instance_type"]
     T[t] = {j: [r["jobs"][j]["secs"] for r in b["rounds"] if r["jobs"][j]["rc"] == 0] for j in jobs}
-    T[t]["__total"] = [sum(r["jobs"][j]["secs"] for j in jobs) for r in b["rounds"]]
+    # rounds with a failed job are left out of the total (their time would not be comparable)
+    T[t]["__total"] = [sum(r["jobs"][j]["secs"] for j in jobs) for r in b["rounds"] if all(r["jobs"][j]["rc"] == 0 for j in jobs)]
     T[t]["__failed"] = sum(r["jobs"][j]["rc"] != 0 for r in b["rounds"] for j in jobs)
 ms = lambda v: f"{statistics.mean(v):.1f} ± {statistics.stdev(v) if len(v) > 1 else 0:.1f}" if v else "失败"
 types = [b["instance_type"] for b in boxes]
 L += ["", "## 3. 耗时 (s)", "", "| 任务 | " + " | ".join(types) + " |", "| --- |" + " --- |" * len(types)]
 for j in jobs + ["__total"]:
     L.append(f"| {'合计' if j == '__total' else j} | " + " | ".join(ms(T[t][j]) for t in types) + " |")
-L.append("\n失败次数：" + "，".join(f"{t} {T[t]['__failed']}" for t in types) + "。")
+L.append("\n失败次数：" + "，".join(f"{t} {T[t]['__failed']}" for t in types) + "。有失败任务的轮次不计入合计。")
 
-arm = [t for t in types if t[2] == "g"]; x86 = [t for t in types if t[2] != "g"]
+arch = {b["instance_type"]: b["arch"] for b in boxes}
+arm = [t for t in types if arch[t] == "aarch64"]; x86 = [t for t in types if arch[t] != "aarch64"]
 ratios = {}
 L += ["", "## 4. 对比（比值 > 1 表示前者更好）", "", "| 对比 | 合计耗时比（速度） | 每轮成本比（性价比） | 每轮成本变化 | 逐任务速度比范围 |", "| --- | --- | --- | --- | --- |"]
 for a in arm:
