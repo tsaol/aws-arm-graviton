@@ -4,15 +4,19 @@ AWS Graviton（Arm）资料集合：包括 Graviton 的背景介绍、选型建�
 
 ## 结论速览
 
-| 工作负载 | 对比 | 每查询成本 | 速度 | 详情 |
+| 工作负载 | 对比 | 成本 | 速度 | 详情 |
 | --- | --- | --- | --- | --- |
 | StarRocks（OLAP） | r8g 对 r7i | −40% | 单查询 1.52× | [报告](starrocks/REPORT.md) |
 | StarRocks（OLAP） | r8g 对 r8i（最新一代 Intel） | −33% | 单查询 1.22× | [报告](starrocks/REPORT.md) |
 | StarRocks（OLAP） | m9g 对 m8g（Graviton5 对 Graviton4） | −15% | 单查询 1.33× | [报告](starrocks/REPORT.md) |
 | ClickHouse（OLAP） | r8g 对 r7i（4xlarge / 8xlarge） | −46% / −47% | 单查询 1.56× | [报告](clickhouse/REPORT.md) |
 | ClickHouse（OLAP） | m8g 对 m8i（4xlarge / 8xlarge） | −40% / −46% | 单查询 1.35× / 1.41× | [报告](clickhouse/REPORT.md) |
+| PySpark（数据处理） | m8g 对 m7i（2xlarge） | −21% | 合计 1.13× | [指南](pyspark/README.md) |
+| PySpark（数据处理） | m8g 对 m8i（2xlarge） | −11% | 合计 0.95× | [指南](pyspark/README.md) |
 
-以上均为每种机型 3 台、每台 3 轮的实测结果（StarRocks 为 16 vCPU 机型，ClickHouse 为 16 和 32 vCPU 机型）；置信区间和测试条件见各报告。
+- StarRocks、ClickHouse：每种机型 3 台、每台 3 轮（StarRocks 为 16 vCPU 机型，ClickHouse 为 16 和 32 vCPU 机型），成本为每查询成本，置信区间和测试条件见各报告。
+- PySpark：每种机型 1 台、3 轮，8 vCPU 单机模式，成本和速度按 5 个计算任务的合计耗时计算；不同任务差异较大（逐行 Python UDF 上 Graviton 优势最大），详见指南 6.3 节。
+- 成本为按需价格下的变化，负值表示 Graviton 更便宜；速度 > 1 表示 Graviton 更快。
 
 ## 指南
 
@@ -41,10 +45,10 @@ AWS Graviton（Arm）资料集合：包括 Graviton 的背景介绍、选型建�
 
 ```text
 aws-arm-graviton/
-├── graviton/          # 指南：Graviton 说明
-├── starrocks/         # 实测：脚本、报告、results/<日期>/
+├── graviton/          # 指南：Graviton 说明、操作系统支持（os-support.md）
+├── starrocks/         # 实测：脚本、报告、常见问题（FAQ.md）、results/<日期>/
 ├── clickhouse/        # 实测：脚本、报告、results/<日期>/
-├── pyspark/           # 迁移指南：依赖盘点、兼容性测试
+├── pyspark/           # 迁移指南：依赖盘点工具、测试任务、results/<日期>/
 ├── common/            # 各实测共用的 launch.sh、status.sh、fleet.py
 ├── kiro-power/        # Kiro Power：graviton-workload-migration
 ├── docs/              # 实测方法、新增工作负载的说明
