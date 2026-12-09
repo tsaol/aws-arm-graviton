@@ -9,7 +9,7 @@ Output: results/<run>/DATA.md and stats.json
   bit-for-bit digests are reported too, with the largest relative difference of any number.
 - Time: wall time of each job (spark-submit start to exit, includes JVM start), mean and SD over the timed rounds.
 - Cost of one full pass = sum of job times x hourly price. Ratios > 1 mean the first machine is better."""
-import glob, json, os, statistics, sys
+import glob, json, math, os, statistics, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from compare import max_rel  # noqa: E402
@@ -88,7 +88,10 @@ open(f"{RUN}/stats.json", "a").write("\n")
 print("wrote", f"{RUN}/DATA.md", "check_ok", check_ok)
 
 # --- figures (matplotlib only here, so the tables above work without it)
-import matplotlib  # noqa: E402
+try:
+    import matplotlib  # noqa: E402
+except ImportError:
+    print("matplotlib not installed, figures skipped"); sys.exit(0)
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
@@ -126,6 +129,8 @@ for k, t in enumerate(ftypes):
     ax.barh(ys, ms_, height=h - 0.03, xerr=sds, color=col(t), label=t,
             error_kw={"ecolor": INK2, "lw": 0.8, "capsize": 2})
     for y, m, e in zip(ys, ms_, sds):
+        if math.isnan(m):
+            continue
         ax.text(m + e + 0.8, y, f"{m:.0f}", va="center", fontsize=7.5, color=INK)
 ax.set_yticks(range(len(labels))); ax.set_yticklabels(labels); ax.invert_yaxis()
 ax.set_xlabel(f"seconds per job, SCALE={boxes[0]['rounds'][0]['scale']:g} (mean ± SD of {len(boxes[0]['rounds'])} rounds) — lower is better")
@@ -147,6 +152,8 @@ if arm and x86:
         ys = [i + (k - (len(x86f) - 1) / 2) * h for i in range(len(glabels))]
         ax.barh(ys, [c * 100 for c in ch], height=h - 0.04, color=col(x), label=f"{a} vs {x}")
         for y, c in zip(ys, ch):
+            if math.isnan(c):
+                continue
             ax.text(c * 100 + (1 if c >= 0 else -1), y, (f"{c:+.0%}" if round(c * 100) != 0 else "0%"), va="center", ha="left" if c >= 0 else "right", fontsize=7.5, color=INK)
     ax.axvline(0, color=INK2, lw=1)
     ax.set_yticks(range(len(glabels))); ax.set_yticklabels(glabels); ax.invert_yaxis()
