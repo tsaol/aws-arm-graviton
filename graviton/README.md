@@ -1,5 +1,7 @@
 # Graviton 说明：是什么、实例家族、代际差异
 
+> 操作系统的支持情况见 [os-support.md](os-support.md)。
+
 这篇是给做迁移评估的人看的背景说明。实测结果在 [../starrocks/](../starrocks/)。
 
 - 文中的 AWS 数字都来自官方页面或 EC2 API（`describe-instance-types`），出处见文末「参考资料」。
