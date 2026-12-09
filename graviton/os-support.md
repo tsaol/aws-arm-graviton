@@ -1,6 +1,6 @@
 # Graviton 上的操作系统
 
-本文汇总常见 Linux 发行版在 AWS Graviton（arm64）实例上的支持情况、内存页大小和维护期限，并给出选型建议。Graviton 支持情况以 AWS 官方的 [Graviton 操作系统支持表](https://github.com/aws/aws-graviton-getting-started/blob/main/os.md) 为准；维护期限取自各发行版的公开生命周期信息（汇总见 [endoflife.date](https://endoflife.date/)），查询日期为 2026-12-09。
+本文汇总常见 Linux 发行版在 AWS Graviton（arm64）实例上的支持情况、内存页大小和维护期限，并给出选型建议。Graviton 支持情况以 AWS 官方的 [Graviton 操作系统支持表](https://github.com/aws/aws-graviton-getting-started/blob/main/os.md) 为准；维护期限取自各发行版的公开生命周期信息（汇总见 [endoflife.date](https://endoflife.date/)），查询日期为 2026-12-09，日期可能变化，使用前请以发行方和 endoflife.date 的最新信息为准。
 
 ## 1. 结论
 

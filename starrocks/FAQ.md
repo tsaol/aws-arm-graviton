@@ -12,7 +12,7 @@
 
 ### 1.2 Rocky Linux 9 能不能运行？
 
-可以。AWS 官方支持表中，Rocky Linux 8.4 及以后的版本都支持 Graviton；Rocky 官方也在 AWS 上发布了 arm64 的 Rocky 9 AMI。Rocky 9 的 glibc 是 2.34，满足 StarRocks 4.2 起的要求。
+可以。AWS 官方支持表中，Rocky Linux 8.4 及以后的版本都支持 Graviton（其中 8.x 在 arm64 上使用 64KB 内存页，见 1.3 节）；Rocky 官方也在 AWS 上发布了 arm64 的 Rocky 9 AMI。Rocky 9 的 glibc 是 2.34，满足 StarRocks 4.2 起的要求。
 
 2026-12-09 在一台 Graviton5 实例上用 Rocky Linux 9.9 容器（arm64，4KB 内存页，glibc 2.34）实测了两个版本的官方二进制包，FE 与 BE 部署在同一个容器中，建表、写入 100 万行并查询：
 
@@ -86,6 +86,6 @@ Graviton 的 16 个 vCPU 是 16 个物理核；同规格的 Intel 实例是 8 �
 - 确认目标机型在所用区域和可用区有足够容量。大集群可以用按需容量预留（ODCR）锁定容量，或者准备几个可互相替换的机型。
 - 热数据应能放进内存。数据量较大时优先选 r 系列（内存优化型），见 REPORT.md 6.5 节。
 
-### 4.4 测试是 AWS 一方做的，结果是否可信？
+### 4.4 测试结果是否可信？
 
 测试脚本、原始数据和统计方法全部公开：每种机型 3 台、每台 3 轮，给出 95% 置信区间，所有机器的查询结果 md5 一致。可以按 [REPORT.md](REPORT.md) 第 9 节在自己的账号中复现，按需费用约 $18。
