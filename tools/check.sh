@@ -32,7 +32,7 @@ PY
 if python3 -c "import matplotlib" 2>/dev/null; then
   for s in $(echo "$FILES" | grep '/results/[^/]*/stats.json$'); do
     run=$(dirname "$s"); wl=${run%%/results/*}; tmp=$(mktemp -d)
-    cp "$run"/*.json "$tmp"/ && rm -f "$tmp/stats.json"
+    cp -r "$run"/. "$tmp"/ && rm -f "$tmp/stats.json"
     python3 "$wl/report.py" "$tmp" >/dev/null || { bad "report.py $run"; rm -rf "$tmp"; continue; }
     python3 - "$s" "$tmp/stats.json" <<'PY' || bad "stats differ: $run"
 import json, math, sys

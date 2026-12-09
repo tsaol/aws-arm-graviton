@@ -24,7 +24,7 @@ for f in $FILES; do [ -f "$DIR/$f" ] || { echo "missing $DIR/$f" >&2; exit 1; }
 case $BENCH_ENV in *\'*) echo "BENCH_ENV must not contain single quotes" >&2; exit 1;; esac
 UD=$(mktemp); trap 'rm -f "$UD"' EXIT
 { echo '#!/bin/bash'; echo "mkdir -p /root/$ID"
-  for f in $FILES; do echo "cat > /root/$ID/$f <<'FILE_EOF'"; cat "$DIR/$f"; echo 'FILE_EOF'; done
+  for f in $FILES; do echo "mkdir -p \"\$(dirname /root/$ID/$f)\""; echo "cat > /root/$ID/$f <<'FILE_EOF'"; cat "$DIR/$f"; echo 'FILE_EOF'; done
   # run as a boot-time unit: if the box reboots,
   # bench.sh starts again and skips finished steps; it stops once res/summary.json exists
   echo "cat > /etc/systemd/system/$ID.service <<'UNITEOF'"

@@ -1,0 +1,11 @@
+# Dependencies of a typical older PySpark job (sample for check_deps.py and Porting Advisor).
+# Versions are real releases; the first four have no aarch64 wheel for Python 3.10.
+ray==2.0.0
+confluent-kafka==2.0.2
+pymssql==2.2.8
+cryptography==3.0
+numpy==1.26.4
+pandas==2.2.3
+pyarrow==17.0.0
+scikit-learn==1.5.2
+requests==2.32.3

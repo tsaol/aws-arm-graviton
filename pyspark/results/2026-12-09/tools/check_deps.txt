@@ -1,0 +1,29 @@
+PROBLEM ray==2.0.0                       x86_64 wheel only: upgrade to a version with an aarch64 wheel, or build it on arm64
+PROBLEM confluent-kafka==2.0.2           x86_64 wheel only: upgrade to a version with an aarch64 wheel, or build it on arm64
+PROBLEM pymssql==2.2.8                   x86_64 wheel only: upgrade to a version with an aarch64 wheel, or build it on arm64
+PROBLEM cryptography==3.0                x86_64 wheel only: upgrade to a version with an aarch64 wheel, or build it on arm64
+ok      numpy==1.26.4                    aarch64 wheel available
+ok      pandas==2.2.3                    aarch64 wheel available
+ok      pyarrow==17.0.0                  aarch64 wheel available
+ok      scikit-learn==1.5.2              aarch64 wheel available
+ok      requests==2.32.3                 aarch64 wheel available
+
+Python 3.10, glibc 2.34: 4 package(s) have an x86_64 wheel but no aarch64 wheel.
+ok      /opt/spark/jars/arpack-3.0.3.jar: aarch64 ×1, x86_64 ×1
+ok      /opt/spark/jars/blas-3.0.3.jar: aarch64 ×1, x86_64 ×1
+ok      /opt/spark/jars/commons-crypto-1.1.0.jar: aarch64 ×1, arm ×2, x86 ×1, x86_64 ×1
+note    /opt/spark/jars/jline-2.14.6.jar: x86 ×1, x86_64 ×1  -> terminal handling of the interactive shells; spark-shell works on arm64 without it, no action needed
+          x86_64 only: META-INF/native/linux64/libjansi.so
+ok      /opt/spark/jars/lapack-3.0.3.jar: aarch64 ×1, x86_64 ×1
+note    /opt/spark/jars/leveldbjni-all-1.8.jar: x86 ×1, x86_64 ×1  -> loaded when spark.shuffle.service.db.backend=LEVELDB (Spark 3.x default for the external shuffle service); set it to ROCKSDB on arm64
+          x86_64 only: META-INF/native/linux64/libleveldbjni.so
+ok      /opt/spark/jars/lz4-java-1.8.0.jar: aarch64 ×1, ppc64 ×1, s390 ×1, x86 ×1, x86_64 ×1
+ok      /opt/spark/jars/netty-transport-native-epoll-4.1.96.Final-linux-aarch_64.jar: aarch64 ×1
+ok      /opt/spark/jars/netty-transport-native-epoll-4.1.96.Final-linux-x86_64.jar: x86_64 ×1  (per-architecture package; the aarch64 one is present)
+ok      /opt/spark/jars/rocksdbjni-8.3.2.jar: aarch64 ×2, ppc64 ×2, s390 ×2, x86 ×2, x86_64 ×2
+note    /opt/spark/jars/scala-compiler-2.12.18.jar: x86 ×1, x86_64 ×1  -> terminal handling of the interactive shells; spark-shell works on arm64 without it, no action needed
+          x86_64 only: META-INF/native/linux64/libjansi.so
+ok      /opt/spark/jars/snappy-java-1.1.10.5.jar: aarch64 ×2, arm ×4, other ×2, ppc64 ×2, riscv ×1, s390 ×1, x86 ×2, x86_64 ×3
+ok      /opt/spark/jars/zstd-jni-1.5.5-4.jar: aarch64 ×1, arm ×1, other ×2, ppc64 ×2, s390 ×1, x86 ×2, x86_64 ×2
+
+13 archive(s)/folder(s) with Linux native code; 0 PROBLEM (x86_64 only, impact unknown).

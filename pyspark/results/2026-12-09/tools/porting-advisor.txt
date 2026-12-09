@@ -1,0 +1,26 @@
+## requirements: samples/legacy-job
+Porting Advisor for Graviton v1.1.1
+Report date: 2026-12-09 05:46:34
+1 files scanned.
+/scan/legacy-job/requirements.txt:6: using dependency library cryptography version 3.0. upgrade to at least version 3.1
+Report generated successfully. Hint: you can use --output FILENAME.html to generate an HTML report.
+
+## jars: /opt/spark/jars (Spark 3.5.10, all jars)
+Porting Advisor for Graviton v1.1.1
+Report date: 2026-12-09 05:47:55
+252 files scanned.
+detected java code. we recommend using Corretto. see https://aws.amazon.com/corretto/ for more details.
+/tmp/jars/hadoop-client-api-3.3.4.jar: JAR has native methods but no libraries found for aarch64/Linux. Native methods: public static native boolean org.apache.hadoop.util.NativeCodeLoader.buildSupportsIsal(), public static native boolean org.apache.hadoop.util.NativeCodeLoader.buildSupportsZstd(), public static native java.lang.String org.apache.hadoop.util.NativeCodeLoader.getLibraryName(), publ
+/tmp/jars/jline-2.14.6.jar: JAR has native methods but no libraries found for aarch64/Linux. Native methods: public static final synchronized native void org.fusesource.hawtjni.runtime.Callback.reset(), static synchronized native long org.fusesource.hawtjni.runtime.Callback.bind(org.fusesource.hawtjni.runtime.Callback,java.lang.Object,java.lang.String,java.lang.String,int,boolean,boolean,long), pu
+/tmp/jars/jpam-1.1.jar: JAR has native methods but no libraries found for aarch64/Linux. Native methods: private native int net.sf.jpam.Pam.authenticate(java.lang.String,java.lang.String,java.lang.String,boolean), native boolean net.sf.jpam.Pam.isSharedLibraryWorking()
+/tmp/jars/leveldbjni-all-1.8.jar: JAR has native methods but no libraries found for aarch64/Linux. Native methods: public static final synchronized native void org.fusesource.hawtjni.runtime.Callback.reset(), static synchronized native long org.fusesource.hawtjni.runtime.Callback.bind(org.fusesource.hawtjni.runtime.Callback,java.lang.Object,java.lang.String,java.lang.String,int,boolean,boolean,lon
+/tmp/jars/mesos-1.4.3-shaded-protobuf.jar: JAR has native methods but no libraries found for aarch64/Linux. Native methods: protected native void org.apache.mesos.v1.scheduler.V1Mesos.finalize(), protected native void org.apache.mesos.v1.scheduler.V1Mesos.initialize(), public native void org.apache.mesos.v1.scheduler.V1Mesos.send(org.apache.mesos.v1.scheduler.Protos$Call), public native void org.a
+/tmp/jars/netty-transport-classes-epoll-4.1.96.Final.jar: JAR has native methods but no libraries found for aarch64/Linux. Native methods: static native int io.netty.channel.epoll.NativeStaticallyReferencedJniMethods.epollin(), static native int io.netty.channel.epoll.NativeStaticallyReferencedJniMethods.epollout(), static native int io.netty.channel.epoll.NativeStaticallyReferencedJniMethods.epol
+/tmp/jars/netty-transport-classes-kqueue-4.1.96.Final.jar: JAR has native methods but no libraries found for aarch64/Linux. Native methods: static native short io.netty.channel.kqueue.KQueueStaticallyReferencedJniMethods.evAdd(), static native short io.netty.channel.kqueue.KQueueStaticallyReferencedJniMethods.evEnable(), static native short io.netty.channel.kqueue.KQueueStaticallyReferencedJniMeth
+/tmp/jars/netty-transport-native-unix-common-4.1.96.Final.jar: JAR has native methods but no libraries found for aarch64/Linux. Native methods: private static native int io.netty.channel.unix.Buffer.addressSize0(), private static native long io.netty.channel.unix.Buffer.memoryAddress0(java.nio.ByteBuffer), static native int io.netty.channel.unix.ErrorsStaticallyReferencedJniMethods.errnoEBADF(), s
+/tmp/jars/scala-compiler-2.12.18.jar: JAR has native methods but no libraries found for aarch64/Linux. Native methods: private static native void scala.tools.fusesource_embedded.jansi.internal.CLibrary$Termios.init(), private static native void scala.tools.fusesource_embedded.jansi.internal.CLibrary$WinSize.init(), private static native void scala.tools.fusesource_embedded.jansi.internal.CLibrary.
+detected java code. min version 8 is required. version 11 or above is recommended. see https://github.com/aws/aws-graviton-getting-started/blob/main/java.md for more details.
+/tmp/jars/jackson-core-2.15.2.jar: Error scanning JAR files.
+/tmp/jars/jackson-databind-2.15.2.jar: Error scanning JAR files.
+/tmp/jars/jersey-common-2.47.jar: Error scanning JAR files.
+Report generated successfully. Hint: you can use --output FILENAME.html to generate an HTML report.

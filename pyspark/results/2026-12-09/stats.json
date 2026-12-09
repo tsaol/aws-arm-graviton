@@ -1,0 +1,236 @@
+{
+ "check_ok": false,
+ "machines": [
+  "m8g.2xlarge",
+  "m7i.2xlarge",
+  "m8i.2xlarge",
+  "m9g.2xlarge-local"
+ ],
+ "ratios": {
+  "m8g.2xlarge/m7i.2xlarge": {
+   "per_job": {
+    "etl": 1.0874807233982895,
+    "example:ml/bisecting_k_means_example.py": 0.8145348837209302,
+    "example:ml/fpgrowth_example.py": 0.8716256748650271,
+    "example:ml/gaussian_mixture_example.py": 0.8054375531011045,
+    "example:ml/kmeans_example.py": 0.8401100580862122,
+    "example:ml/pca_example.py": 0.8770844540075309,
+    "example:sql/basic.py": 0.8578034682080926,
+    "ml_pipeline": 1.0924511616689445,
+    "pandas_udf": 0.9835828973480064,
+    "python_udf": 1.4864422945905433,
+    "sklearn_infer": 0.9828178694158075
+   },
+   "price_perf": 1.1671486665089672,
+   "speed": 1.0393180982722707
+  },
+  "m8g.2xlarge/m8i.2xlarge": {
+   "per_job": {
+    "etl": 0.9368428431235105,
+    "example:ml/bisecting_k_means_example.py": 0.7052325581395348,
+    "example:ml/fpgrowth_example.py": 0.7516496700659868,
+    "example:ml/gaussian_mixture_example.py": 0.6879071084678561,
+    "example:ml/kmeans_example.py": 0.6939773769489453,
+    "example:ml/pca_example.py": 0.7536309844002153,
+    "example:sql/basic.py": 0.730635838150289,
+    "ml_pipeline": 0.8727389661548357,
+    "pandas_udf": 0.87173011004871,
+    "python_udf": 1.2392696552663849,
+    "sklearn_infer": 0.850414392561148
+   },
+   "price_perf": 1.0351648016816646,
+   "speed": 0.8778948658252667
+  }
+ },
+ "times": {
+  "m7i.2xlarge": {
+   "__failed": 0,
+   "__total": [
+    221.76,
+    221.11999999999998,
+    235.67000000000004
+   ],
+   "etl": [
+    51.43,
+    51.85,
+    51.86
+   ],
+   "example:ml/bisecting_k_means_example.py": [
+    9.51,
+    8.79,
+    9.72
+   ],
+   "example:ml/fpgrowth_example.py": [
+    9.48,
+    9.21,
+    10.37
+   ],
+   "example:ml/gaussian_mixture_example.py": [
+    8.85,
+    9.35,
+    10.24
+   ],
+   "example:ml/kmeans_example.py": [
+    8.9,
+    8.84,
+    9.74
+   ],
+   "example:ml/pca_example.py": [
+    10.62,
+    10.38,
+    11.61
+   ],
+   "example:sql/basic.py": [
+    9.74,
+    9.22,
+    10.72
+   ],
+   "ml_pipeline": [
+    43.38,
+    43.33,
+    49.18
+   ],
+   "pandas_udf": [
+    18.11,
+    17.9,
+    18.51
+   ],
+   "python_udf": [
+    36.41,
+    36.47,
+    36.21
+   ],
+   "sklearn_infer": [
+    15.33,
+    15.78,
+    17.51
+   ]
+  },
+  "m8g.2xlarge": {
+   "__failed": 0,
+   "__total": [
+    219.74999999999997,
+    216.67,
+    216.45999999999995
+   ],
+   "etl": [
+    50.12,
+    45.93,
+    46.61
+   ],
+   "example:ml/bisecting_k_means_example.py": [
+    11.54,
+    11.44,
+    11.42
+   ],
+   "example:ml/fpgrowth_example.py": [
+    11.1,
+    11.12,
+    11.12
+   ],
+   "example:ml/gaussian_mixture_example.py": [
+    11.37,
+    11.99,
+    11.95
+   ],
+   "example:ml/kmeans_example.py": [
+    10.78,
+    10.98,
+    10.95
+   ],
+   "example:ml/pca_example.py": [
+    12.25,
+    12.51,
+    12.42
+   ],
+   "example:sql/basic.py": [
+    11.67,
+    11.45,
+    11.48
+   ],
+   "ml_pipeline": [
+    41.63,
+    41.62,
+    41.14
+   ],
+   "pandas_udf": [
+    18.5,
+    18.48,
+    18.45
+   ],
+   "python_udf": [
+    24.37,
+    24.53,
+    24.49
+   ],
+   "sklearn_infer": [
+    16.42,
+    16.62,
+    16.43
+   ]
+  },
+  "m8i.2xlarge": {
+   "__failed": 0,
+   "__total": [
+    192.07999999999998,
+    190.98000000000002,
+    190.10000000000002
+   ],
+   "etl": [
+    46.03,
+    43.53,
+    44.09
+   ],
+   "example:ml/bisecting_k_means_example.py": [
+    8.1,
+    8.09,
+    8.07
+   ],
+   "example:ml/fpgrowth_example.py": [
+    8.31,
+    8.28,
+    8.47
+   ],
+   "example:ml/gaussian_mixture_example.py": [
+    8.17,
+    8.09,
+    8.03
+   ],
+   "example:ml/kmeans_example.py": [
+    7.6,
+    7.58,
+    7.52
+   ],
+   "example:ml/pca_example.py": [
+    9.3,
+    9.28,
+    9.44
+   ],
+   "example:sql/basic.py": [
+    8.6,
+    8.34,
+    8.34
+   ],
+   "ml_pipeline": [
+    35.52,
+    36.99,
+    36.05
+   ],
+   "pandas_udf": [
+    15.93,
+    16.46,
+    15.93
+   ],
+   "python_udf": [
+    30.47,
+    30.27,
+    30.21
+   ],
+   "sklearn_infer": [
+    14.05,
+    14.07,
+    13.95
+   ]
+  }
+ }
+}
