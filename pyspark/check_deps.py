@@ -36,7 +36,10 @@ def scan_zip(z, label, out, depth=0):
             a = elf_arch(z.open(n).read(20))
             if a:
                 archs.setdefault(a, []).append(n)
-        elif n.endswith((".jar", ".whl", ".zip")) and depth < 3:  # nested (fat jars, wheels in zips)
+        elif n.endswith((".jar", ".whl", ".zip")):  # nested (fat jars, wheels in zips)
+            if depth >= 3:
+                print(f"skip    {label}!{n}: nested more than 3 levels deep, not scanned")
+                continue
             if z.getinfo(n).file_size > MAX_NESTED_BYTES:
                 print(f"skip    {label}!{n}: nested archive larger than {MAX_NESTED_BYTES >> 20} MB")
                 continue

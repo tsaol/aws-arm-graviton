@@ -71,6 +71,8 @@ ratios = {}
 L += ["", "## 4. 对比（比值 > 1 表示前者更好）", "", "| 对比 | 合计耗时比（速度） | 每轮成本比（性价比） | 每轮成本变化 | 逐任务速度比范围 |", "| --- | --- | --- | --- | --- |"]
 for a in arm:
     for x in x86:
+        if not T[a]["__total"] or not T[x]["__total"]:
+            L.append(f"| {a} 对 {x} | 无完整轮次 | — | — | — |"); continue
         sp = statistics.mean(T[x]["__total"]) / statistics.mean(T[a]["__total"])
         pp = sp * PRICES[x] / PRICES[a]
         per = [statistics.mean(T[x][j]) / statistics.mean(T[a][j]) for j in jobs if T[x][j] and T[a][j]]

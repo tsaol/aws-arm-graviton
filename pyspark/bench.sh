@@ -27,7 +27,7 @@ sh = lambda c: subprocess.run(c, shell=True, capture_output=True, text=True).std
 load = lambda f: json.load(open(f))
 check = load("res/check.json")
 rnum = lambda f: int(re.fullmatch(r"res/r(\d+)\.json", f).group(1))
-rounds = [load(f) for f in sorted(glob.glob("res/r[0-9]*.json"), key=rnum)]
+rounds = [load(f) for f in sorted((f for f in glob.glob("res/r*.json") if re.fullmatch(r"res/r\d+\.json", f)), key=rnum)]
 for r in rounds:  # timed rounds: keep times and digests, drop the full results (they are in check)
     for j in r["jobs"].values():
         j.pop("result", None)
